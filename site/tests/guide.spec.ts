@@ -286,3 +286,44 @@ test("prompt generation stays local after the guide loads", async ({
   await expect(prompt).toHaveValue(/new project/);
   expect(requests).toEqual([]);
 });
+
+for (const [orientation, viewport] of [
+  ["portrait", { width: 768, height: 930 }],
+  ["landscape", { width: 930, height: 768 }],
+] as const) {
+  test(
+    `choose a practice in ${orientation}`,
+    { tag: "@tablet" },
+    async ({ page }) => {
+      if (orientation === "landscape") await page.setViewportSize(viewport);
+      await page.goto("./");
+      expect(page.viewportSize()).toEqual(viewport);
+      await page
+        .getByRole("button", { name: "Build an essentials prompt" })
+        .tap();
+      const picker = page.getByLabel("Engineering practice to adopt");
+      const prompt = page.getByLabel("Agent prompt");
+      await expect(picker).toBeInViewport({ ratio: 1 });
+      await expect(prompt).toHaveValue(/linting/);
+      await picker.selectOption("Unit and regression testing");
+      await expect(prompt).toHaveValue(/Unit and regression testing.*Vitest/);
+      await expect(prompt).not.toHaveValue(/linting/);
+      await expect(picker).toBeInViewport({ ratio: 1 });
+      const pickerBox = await picker.boundingBox();
+      const promptBox = await prompt.boundingBox();
+      if (!pickerBox || !promptBox) throw new Error("Missing picker or prompt");
+      if (orientation === "portrait") {
+        expect(promptBox.y).toBeGreaterThanOrEqual(
+          pickerBox.y + pickerBox.height,
+        );
+      } else {
+        expect(promptBox.x).toBeGreaterThanOrEqual(
+          pickerBox.x + pickerBox.width,
+        );
+      }
+      expect(
+        await page.evaluate(() => document.documentElement.scrollWidth),
+      ).toBeLessThanOrEqual(viewport.width);
+    },
+  );
+}
