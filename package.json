@@ -1,0 +1,29 @@
+{
+  "name": "agentic-starter-ts",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@12.28.0",
+  "scripts": {
+    "dev": "vite site",
+    "build": "vite build site --base=./",
+    "preview": "vite preview site",
+    "check": "pnpm typecheck && pnpm lint && pnpm format:check && pnpm test",
+    "typecheck": "tsc -p site",
+    "lint": "oxlint --deny-warnings site",
+    "format:check": "prettier --check site",
+    "test": "vitest run --allowOnly=false --dir site/tests --exclude \"**/*.spec.ts\"",
+    "format": "prettier --write site",
+    "test:browser": "env -u PWDEBUG playwright test -c site/playwright.config.ts"
+  },
+  "devDependencies": {
+    "@fontsource-variable/manrope": "5.3.2",
+    "@playwright/test": "1.66.1",
+    "@types/node": "24.19.5",
+    "lucide": "1.94.0",
+    "oxlint": "1.88.0",
+    "prettier": "3.9.10",
+    "typescript": "7.0.2",
+    "vite": "8.3.4",
+    "vitest": "5.0.5"
+  }
+}

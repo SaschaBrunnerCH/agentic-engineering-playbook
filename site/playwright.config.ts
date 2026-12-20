@@ -1,0 +1,36 @@
+import { defineConfig } from "@playwright/test";
+
+const port = Number(process.env.SITE_PORT ?? 4195);
+const baseURL = "http://127.0.0.1:" + port + "/starter/";
+export default defineConfig({
+  testDir: "./tests",
+  testMatch: "*.spec.ts",
+  workers: 1,
+  forbidOnly: true,
+  reporter: "line",
+  use: {
+    baseURL,
+    headless: true,
+    reducedMotion: "reduce",
+    trace: "retain-on-failure",
+  },
+  projects: [
+    { name: "desktop", use: { viewport: { width: 1280, height: 900 } } },
+    {
+      name: "mobile",
+      use: {
+        viewport: { width: 375, height: 812 },
+        isMobile: true,
+        hasTouch: true,
+      },
+    },
+  ],
+  webServer: {
+    cwd: "..",
+    command:
+      "pnpm build && pnpm preview --base=/starter/ --strictPort --host 127.0.0.1 --port " +
+      port,
+    url: baseURL,
+    reuseExistingServer: false,
+  },
+});

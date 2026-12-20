@@ -1,0 +1,364 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>
+      Agentic Starter · Engineering workflows with or without coding agents
+    </title>
+    <meta
+      name="description"
+      content="Explore an engineering workflow for people and coding agents. Bring the whole starter or just the parts you need into any repository."
+    />
+    <link rel="icon" href="./favicon-blue.svg" type="image/svg+xml" />
+    <script type="module" src="./src/main.ts"></script>
+  </head>
+  <body id="overview">
+    <a class="skip" href="#main">Skip to content</a>
+    <header>
+      <div class="wrap bar">
+        <a class="brand" href="#overview"
+          ><img
+            src="./favicon-blue.svg"
+            width="26"
+            height="26"
+            alt=""
+          />agentic-starter<span>-ts</span></a
+        >
+        <nav aria-label="Sections">
+          <a href="#how-it-works">Overview</a><a href="#practices">Practices</a
+          ><a href="#workflow">Workflow</a><a href="#tools">Essentials</a
+          ><a href="#adopt">Adoption</a><a href="#guides">Guides</a>
+        </nav>
+        <a class="repo" id="repo-link"
+          ><svg viewBox="0 0 24 24" aria-hidden="true">
+            <path
+              fill="currentColor"
+              d="M12 .5a11.8 11.8 0 0 0-3.73 23c.59.11.8-.25.8-.57V20.7c-3.28.71-3.97-1.39-3.97-1.39-.54-1.36-1.31-1.72-1.31-1.72-1.07-.73.08-.72.08-.72 1.18.08 1.8 1.21 1.8 1.21 1.06 1.81 2.77 1.29 3.45.99.1-.76.41-1.29.75-1.59-2.62-.3-5.37-1.31-5.37-5.83 0-1.29.46-2.34 1.21-3.16-.12-.3-.52-1.5.12-3.12 0 0 .99-.32 3.24 1.21a11.2 11.2 0 0 1 5.9 0c2.25-1.53 3.24-1.21 3.24-1.21.64 1.62.24 2.82.12 3.12.75.82 1.21 1.87 1.21 3.16 0 4.53-2.76 5.53-5.39 5.82.42.37.8 1.09.8 2.2v3.26c0 .32.21.69.81.57A11.8 11.8 0 0 0 12 .5Z"
+            /></svg
+          >GitHub<i data-lucide="arrow-up-right"></i
+        ></a>
+      </div>
+    </header>
+    <main id="main">
+      <div class="wrap hero">
+        <div>
+          <h1>Agentic Starter</h1>
+          <p>
+            A workflow for solo developers and small teams. Write the code
+            yourself or share work with Codex, Claude Code or Copilot.
+          </p>
+          <div class="actions">
+            <a class="button primary" href="#adopt"
+              ><i data-lucide="terminal"></i>Build a prompt</a
+            >
+            <a class="button" href="#workflow"
+              ><i data-lucide="git-pull-request"></i>Explore workflow</a
+            >
+          </div>
+        </div>
+        <img
+          class="branch"
+          src="./branch.svg"
+          width="434"
+          height="126"
+          alt="A branch named with the issue number and short slug splits off main for coding, testing and review before merging."
+        />
+      </div>
+      <section id="how-it-works" class="wrap">
+        <h2><span>01</span>How it works <small>Select to enlarge</small></h2>
+        <button
+          class="figure"
+          type="button"
+          aria-label="How it works"
+          aria-describedby="environment"
+        >
+          <img
+            id="environment"
+            alt="A developer or agent reads the issue, instructions and previous handoff, works in a separate worktree and checks the change with tests, CI and review."
+          />
+        </button>
+        <div class="knowledge">
+          <p>
+            <b>Project · Keep the reasoning</b>Document why a failed login stays
+            on the same page so the next change preserves that behavior.
+          </p>
+          <p>
+            <b>Task · Share the evidence</b>Link the PR to its issue. Record
+            which revision passed the retry test and what still needs review.
+          </p>
+          <p>
+            <b>Session · Resume the work</b>Save the branch, changes and next
+            step in <code>.local/&lt;task&gt;/handoff.md</code> in the primary
+            checkout. Share a sanitized summary with teammates.
+          </p>
+        </div>
+      </section>
+      <dialog id="viewer" aria-labelledby="figure-title">
+        <form method="dialog">
+          <h3 id="figure-title"></h3>
+          <button autofocus>Close ×</button>
+        </form>
+        <img alt="" id="enlarged" />
+      </dialog>
+      <div class="wrap dashboard">
+        <section id="practices">
+          <h2><span>02</span>Workflow practices</h2>
+          <div class="practices" id="principles"></div>
+        </section>
+        <section id="workflow">
+          <h2>
+            <span>03</span>Delivery workflows
+            <small>Issue #XX / Short title</small>
+          </h2>
+          <p class="mode-intro">
+            <b>Choose per task.</b> Select a mode, then a step to see who does
+            what.
+          </p>
+          <div
+            class="switch"
+            id="mode"
+            role="group"
+            aria-label="Operating mode"
+          ></div>
+          <p id="mode-summary" aria-live="polite"></p>
+          <div class="walkthrough">
+            <div
+              id="diagrams"
+              class="flow"
+              role="group"
+              aria-label="Product lifecycle"
+            >
+              <button class="endpoint owner">
+                <i data-lucide="user-round"></i>Product owner
+              </button>
+              <div class="feedback">Feedback</div>
+              <div class="priority">Priority</div>
+              <div class="return-path"><span>Fix and retest</span></div>
+              <div id="steps" aria-label="Workflow stages" role="group"></div>
+              <button class="endpoint release">
+                <i data-lucide="package"></i>Release
+              </button>
+              <button class="endpoint customer">
+                <i data-lucide="user-round"></i>Customer / user
+              </button>
+              <div id="outcome">
+                <span
+                  ><i data-lucide="circle-check"></i> Verify and clean up</span
+                ><span id="continue"></span>
+              </div>
+            </div>
+            <div class="step-info">
+              <div class="panel">
+                <div>
+                  <div class="micro" id="shared" hidden>Same in all modes</div>
+                  <div aria-live="polite" id="example"></div>
+                </div>
+                <div class="evidence">
+                  <div class="micro" id="kind"></div>
+                  <p id="sample"></p>
+                </div>
+              </div>
+              <div class="controls">
+                <button id="prev"><i data-lucide="arrow-left"></i> Back</button
+                ><span id="count"></span
+                ><button id="next">
+                  Next <i data-lucide="arrow-right"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+          <details class="note manual">
+            <summary>
+              <i data-lucide="user-round"></i>Manual testing · Before merge and
+              after release
+            </summary>
+            <p>
+              <b>Before merge</b> · A person tries the local build or a
+              requested PR build. For example, enter a wrong password with a
+              test account, then retry without a reload. If required, wait for
+              that result in every mode.
+            </p>
+            <p>
+              <b>After release</b> · Check the version users received. Use an
+              approved smoke test and collect user feedback. Record manual
+              observations separately from automated results.
+            </p>
+          </details>
+          <p class="team-rule">
+            With two or more people, another person must approve the final
+            revision in every mode.
+          </p>
+          <details class="note">
+            <summary>Which mode fits this task?</summary>
+            <p>
+              You can do everything yourself or code the fix and delegate tests
+              and review. You might review a new login design yourself, ask an
+              agent to review a retry fix and authorize the merge yourself, or
+              delegate one routine label change through merge. For a queue of
+              approved copy edits, you could let agents pick the next issue.
+            </p>
+            <p>
+              These controls only change the example. Follow the owner’s
+              permissions and any required reviews. If a UI fix touches
+              authentication, pause and ask the owner.
+            </p>
+          </details>
+          <details class="note" id="planning">
+            <summary>Planning a larger feature? Try an epic</summary>
+            <p>
+              One PR usually needs one issue. For several PRs, use a parent
+              issue for the outcome and a sub-issue for each testable behavior.
+              Link dependencies with <code>Blocked by</code>.
+            </p>
+            <fieldset>
+              <legend>Epic #80 · Save map views</legend>
+              <p>
+                Mark #81 complete to see which tasks can run in parallel. This
+                example only runs in your browser.
+              </p>
+              <div id="children"></div>
+              <p id="planStatus" aria-live="polite"></p>
+              <button id="restartPlan">Reset example</button>
+            </fieldset>
+            <p>
+              For #82, use branch <code>82-name-saved-views</code>. In its PR,
+              write <code>Closes #82</code> and <code>Part of #80</code>. Keep
+              the parent open until you verify the combined result.
+            </p>
+          </details>
+          <details class="note">
+            <summary>When should an agent stop and ask?</summary>
+            <p>
+              Changes to security, data, cost, deployment or merge rules need a
+              human decision. Pause when verification is missing or the same
+              failure survives three fixes. A project owner must explicitly
+              enable any delegation of review or merge authority.
+            </p>
+          </details>
+        </section>
+      </div>
+      <section class="wrap" id="tools">
+        <h2><span>04</span>Engineering essentials</h2>
+        <p class="intro">
+          Run <code>pnpm check</code> for types, lint, formatting and unit
+          tests. Run <code>bash scripts/check-repo.sh</code> for Git and
+          documentation checks. Keep equivalent tools in your project.
+          <a id="delivery-link">View the delivery diagram</a>
+        </p>
+        <details class="note checks">
+          <summary>Which checks fit my change?</summary>
+          <table aria-label="Checks by change type">
+            <thead>
+              <tr>
+                <th>Change</th>
+                <th>Start here</th>
+                <th>Follow up as needed</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">Docs</th>
+                <td>Check links and examples</td>
+                <td>Try the steps in a clean checkout</td>
+              </tr>
+              <tr>
+                <th scope="row">Logic</th>
+                <td>Run the regression case</td>
+                <td>Test callers and edge cases</td>
+              </tr>
+              <tr>
+                <th scope="row">UI</th>
+                <td>Run headless interaction tests</td>
+                <td>Check layout and manual acceptance</td>
+              </tr>
+              <tr>
+                <th scope="row">Build</th>
+                <td>Install from the lockfile and build</td>
+                <td>Test affected integrations</td>
+              </tr>
+              <tr>
+                <th scope="row">CI</th>
+                <td>Check configuration and permissions</td>
+                <td>Verify in a test environment</td>
+              </tr>
+            </tbody>
+          </table>
+          <p>
+            Keep required checks in every PR. Report what ran, what you reused
+            and what you skipped.
+          </p>
+        </details>
+        <div id="tool-list"></div>
+        <button id="tools-only" class="button">
+          Build an essentials prompt <i data-lucide="arrow-right"></i>
+        </button>
+      </section>
+      <section class="wrap" id="adopt">
+        <h2><span>05</span>Adoption prompt</h2>
+        <p class="intro">
+          Working without an agent? Follow the
+          <a href="#guides">adoption checklist in Reference</a>. With an agent,
+          copy a prompt for the full starter or a single practice.
+        </p>
+        <div class="adoption">
+          <div>
+            <div
+              class="switch"
+              id="target"
+              role="group"
+              aria-label="Project type"
+            >
+              <button aria-pressed="true">Existing project</button
+              ><button aria-pressed="false">New project</button>
+            </div>
+            <fieldset>
+              <legend>Practices</legend>
+
+              <label
+                ><input type="checkbox" id="all" checked /> Whole starter</label
+              >
+              <div id="choices"></div>
+              <select
+                id="tool"
+                aria-label="Engineering practice to adopt"
+                hidden
+              >
+                <option value="">All essentials</option>
+              </select>
+            </fieldset>
+          </div>
+          <div class="prompt">
+            <div class="micro">
+              <i data-lucide="terminal"></i> Prompt for your agent
+            </div>
+            <textarea aria-label="Agent prompt" id="prompt" readonly></textarea>
+            <div>
+              <button id="copy" class="button primary">
+                <i data-lucide="copy"></i> Copy prompt</button
+              ><span role="status" id="feedback"></span>
+            </div>
+          </div>
+        </div>
+        <details class="note" id="setup">
+          <summary>GitHub setup checklist <span id="progress"></span></summary>
+          <p>
+            Use this once if you adopt the GitHub workflow. These checkboxes
+            track your progress on this device. They never change GitHub
+            settings.
+          </p>
+          <div id="tasks"></div>
+          <button id="reset">Reset checklist</button>
+        </details>
+      </section>
+      <section id="guides" class="wrap">
+        <h2><span>06</span>Reference <small>docs/</small></h2>
+        <div id="library"></div>
+      </section>
+    </main>
+    <footer class="wrap">
+      <span>Agentic Starter TS</span><a href="./credits.txt">Credits</a
+      ><a href="#overview">Back to top ↑</a>
+    </footer>
+  </body>
+</html>

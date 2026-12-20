@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 434 126">
+<defs>
+ <pattern id="grid" width="12" height="12" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r=".85" fill="#c9cbc6"/></pattern>
+ <g id="commit"><circle r="5" stroke="#242824" stroke-width="1.8" fill="#f5f5f0"/></g>
+</defs>
+<path fill="url(#grid)" d="M0 0H434V126H0z"/>
+<g fill="none" stroke="#777b77">
+ <path d="M0 11V1H10M424 1H433V11M433 115V125H424M10 125H1V115"/>
+ <path d="M28 40h377" stroke="#898d88" stroke-width="1.6"/>
+ <path d="M57 40c41 0 30 43 72 43h174c46 0 32-43 72-43" stroke="#245ca8" stroke-width="2"/>
+ <path d="M398 35l7 5-7 5" stroke-width="1.6"/>
+</g>
+<use href="#commit" x="57" y="40"/><use href="#commit" x="137" y="83"/><use href="#commit" x="218" y="83"/><use href="#commit" x="300" y="83"/>
+<circle cx="375" cy="40" r="8" fill="#245ca8"/><path d="M371 40l3 3 5-6" fill="none" stroke="#f5f5f0" stroke-width="1.8"/>
+<g font-family="monospace" font-size="12" fill="#272a27" text-anchor="middle">
+<text x="57" y="25">main</text><text x="375" y="25">merge</text>
+<text x="137" y="105">code</text><text x="218" y="105">test</text><text x="300" y="105">review</text>
+<text x="218" y="66" fill="#245ca8">&lt;issue-number&gt;-&lt;short-slug&gt;</text>
+</g>
+</svg>
