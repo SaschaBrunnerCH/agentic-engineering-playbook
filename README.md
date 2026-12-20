@@ -20,7 +20,8 @@ If work pauses, save the [session handoff](docs/workflow.md#handoff) at
 
 Explore engineering practices, compare review modes and build a prompt
 for your agent. Use the Node.js version in `.node-version` and the pnpm
-version in `package.json` (`packageManager`). Run the following in Bash.
+version in `package.json` (`packageManager`). GitHub Actions uses the npm
+version bundled with Node.js to install pnpm. Run the following in Bash.
 
 ```bash
 pnpm install --frozen-lockfile
