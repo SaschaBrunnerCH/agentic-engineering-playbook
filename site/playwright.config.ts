@@ -15,14 +15,24 @@ export default defineConfig({
     trace: "retain-on-failure",
   },
   projects: [
-    { name: "desktop", use: { viewport: { width: 1280, height: 900 } } },
+    {
+      name: "desktop",
+      grepInvert: /@tablet/,
+      use: { viewport: { width: 1280, height: 900 } },
+    },
     {
       name: "mobile",
+      grepInvert: /@tablet/,
       use: {
         viewport: { width: 375, height: 812 },
         isMobile: true,
         hasTouch: true,
       },
+    },
+    {
+      name: "tablet",
+      grep: /@tablet/,
+      use: { isMobile: true, hasTouch: true },
     },
   ],
   webServer: {

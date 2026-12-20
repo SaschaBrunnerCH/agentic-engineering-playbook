@@ -91,6 +91,44 @@ Keep manual observations separate from automated results. A passing
 Playwright run cannot confirm a person's experience. Skipping long tests
 leaves required manual acceptance in place.
 
+## Choose browser and device coverage
+
+Start with the interaction that changed. The guide runs three local
+[Playwright projects](../site/playwright.config.ts) in headless Chromium.
+Desktop and mobile run the full guide journeys. Tablet runs two focused
+checks with touch emulation. The required `quick` CI job runs no browser tests.
+
+![The practice picker sits above the prompt on phones and portrait tablets, and beside it on landscape tablets and desktop.](diagrams/browser-coverage.png)
+
+[Edit the coverage diagram in Excalidraw](diagrams/browser-coverage.excalidraw)
+
+| Change | Included in the guide | Add when relevant to your users |
+| --- | --- | --- |
+| Routine UI interaction | Desktop (1280 × 900) and mobile (375 × 812) | Keyboard navigation, zoom and assistive technology |
+| Responsive layout | Tablet portrait (768 × 930) and landscape (930 × 768) for the practice picker | Check both sides of any changed breakpoint |
+| Browser API | Copy the prompt in Chromium | Exercise permission denial and retry in supported browsers, including Firefox and WebKit |
+| Touch interaction | Tap to open the picker, then select an option through Playwright | Try the native picker, gestures and on-screen keyboard on a physical Android device, iPhone or iPad |
+| Release | Reuse relevant results for the tested revision | Verify critical journeys on the browser, OS and device combinations you promise to support |
+
+For example, the guide stacks the picker and prompt at 900 CSS pixels or
+less. At 930 pixels they share a row while the page still uses compact
+spacing up to 960 pixels. Check that the picker stays in view, choosing a
+practice updates the prompt and the page fits without horizontal scrolling.
+
+Record where the **browser** ran. Chromium installed inside WSL2 runs on
+Linux. To verify Windows behavior, run Chrome or Edge on Windows. The bundled
+Chromium build alone cannot verify either branded browser. Playwright
+Firefox and WebKit can reveal engine differences. Verify Safari on macOS,
+iPhone or iPad for platform-specific behavior. These additional browsers
+require separate setup or manual checks.
+
+Example evidence for a tablet-only run (illustrative)
+
+> On WSL2 Linux, headless Chromium passed both emulated tablet cases
+> (768 × 930 and 930 × 768). A touch tap opened the picker and selecting
+> Unit and regression testing updated the prompt. Desktop, phone, other
+> browsers and physical devices were untested in this run.
+
 ## Headless browser checks
 
 For UI changes, test the affected interactions at desktop and mobile sizes.
@@ -116,6 +154,10 @@ fails, the tests stop. Set `scratch` to the absolute
 pnpm test:browser \
   --output="${scratch:?Set the task folder}/$(date -u +%Y%m%d-%H%M%S)_playwright"
 ```
+
+The command runs all three projects. Append `--project=tablet` to run only
+the two orientation checks. Use `--project=desktop` or `--project=mobile` to
+isolate either full set of guide journeys.
 
 For a focused retry, append `--project=mobile -g "prerequisites"` to the
 browser command. The site config runs one worker on port 4195. For another

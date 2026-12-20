@@ -3,6 +3,10 @@
 Use this checklist once. Keep project-specific conventions and stronger
 protections. Skip sections that don't apply.
 
+For a web project, [choose browser and device coverage](testing.md#choose-browser-and-device-coverage).
+List the browsers, operating systems, devices and input methods you support.
+Decide which checks to run for UI changes and which to repeat before release.
+
 ## Start without agents
 
 1. Set **Human-only** in your README and name the reviewer. List commands
