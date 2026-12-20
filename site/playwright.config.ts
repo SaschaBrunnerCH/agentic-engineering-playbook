@@ -32,7 +32,11 @@ export default defineConfig({
     {
       name: "tablet",
       grep: /@tablet/,
-      use: { isMobile: true, hasTouch: true },
+      use: {
+        viewport: { width: 768, height: 930 },
+        isMobile: true,
+        hasTouch: true,
+      },
     },
   ],
   webServer: {

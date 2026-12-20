@@ -295,8 +295,9 @@ for (const [orientation, viewport] of [
     `choose a practice in ${orientation}`,
     { tag: "@tablet" },
     async ({ page }) => {
-      await page.setViewportSize(viewport);
+      if (orientation === "landscape") await page.setViewportSize(viewport);
       await page.goto("./");
+      expect(page.viewportSize()).toEqual(viewport);
       await page
         .getByRole("button", { name: "Build an essentials prompt" })
         .tap();
@@ -308,6 +309,18 @@ for (const [orientation, viewport] of [
       await expect(prompt).toHaveValue(/Unit and regression testing.*Vitest/);
       await expect(prompt).not.toHaveValue(/linting/);
       await expect(picker).toBeInViewport({ ratio: 1 });
+      const pickerBox = await picker.boundingBox();
+      const promptBox = await prompt.boundingBox();
+      if (!pickerBox || !promptBox) throw new Error("Missing picker or prompt");
+      if (orientation === "portrait") {
+        expect(promptBox.y).toBeGreaterThanOrEqual(
+          pickerBox.y + pickerBox.height,
+        );
+      } else {
+        expect(promptBox.x).toBeGreaterThanOrEqual(
+          pickerBox.x + pickerBox.width,
+        );
+      }
       expect(
         await page.evaluate(() => document.documentElement.scrollWidth),
       ).toBeLessThanOrEqual(viewport.width);

@@ -107,7 +107,7 @@ checks with touch emulation. The required `quick` CI job runs no browser tests.
 | Routine UI interaction | Desktop (1280 × 900) and mobile (375 × 812) | Keyboard navigation, zoom and assistive technology |
 | Responsive layout | Tablet portrait (768 × 930) and landscape (930 × 768) for the practice picker | Check both sides of any changed breakpoint |
 | Browser API | Copy the prompt in Chromium | Exercise permission denial and retry in supported browsers, including Firefox and WebKit |
-| Touch interaction | Tap to open the picker, then select an option through Playwright | Try the native picker, gestures and on-screen keyboard on a physical Android device, iPhone or iPad |
+| Touch interaction | Tap the essentials button to reveal the picker, then use `selectOption` | Try the native picker, gestures and on-screen keyboard on a physical Android device, iPhone or iPad |
 | Release | Reuse relevant results for the tested revision | Verify critical journeys on the browser, OS and device combinations you promise to support |
 
 For example, the guide stacks the picker and prompt at 900 CSS pixels or
@@ -118,16 +118,20 @@ practice updates the prompt and the page fits without horizontal scrolling.
 Record where the **browser** ran. Chromium installed inside WSL2 runs on
 Linux. To verify Windows behavior, run Chrome or Edge on Windows. The bundled
 Chromium build alone cannot verify either branded browser. Playwright
-Firefox and WebKit can reveal engine differences. Verify Safari on macOS,
-iPhone or iPad for platform-specific behavior. These additional browsers
-require separate setup or manual checks.
+Firefox and WebKit can reveal engine differences. A passing WebKit run
+on Linux or WSL2 does not verify Safari on macOS, iPhone or iPad. Run
+Safari on each supported Apple platform for release acceptance. Use
+physical devices when native controls, gestures or the on-screen keyboard
+affect the interaction. These checks require separate setup or manual testing.
 
 Example evidence for a tablet-only run (illustrative)
 
-> On WSL2 Linux, headless Chromium passed both emulated tablet cases
-> (768 × 930 and 930 × 768). A touch tap opened the picker and selecting
-> Unit and regression testing updated the prompt. Desktop, phone, other
-> browsers and physical devices were untested in this run.
+> On `a1b2c3d` under WSL2 Linux, `pnpm test:browser --project=tablet`
+> passed 2/2 cases in 3 seconds. Headless Chromium emulated portrait
+> (768 × 930) and landscape (930 × 768). A simulated tap on “Build an
+> essentials prompt” revealed the picker. Playwright selected “Unit and
+> regression testing” programmatically and the prompt updated. This run
+> omitted desktop, phone, other browsers and physical devices.
 
 ## Headless browser checks
 
