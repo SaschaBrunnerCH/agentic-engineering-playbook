@@ -16,7 +16,7 @@ test("explore the workflow, select one practice and save setup progress", async 
   await page.goto("./");
   const button = (name: string) =>
     page.getByRole("button", { name, exact: true });
-  await expect(page.locator("#environment")).toBeInViewport();
+  await expect(page.locator("#problems")).toBeInViewport();
   await expect(button("How it works")).toHaveAccessibleDescription(
     /previous handoff.*worktree.*review/,
   );
@@ -68,7 +68,7 @@ test("explore the workflow, select one practice and save setup progress", async 
   await expect(page.locator("#example")).toContainText("feedback loop");
   await button("Restart").click();
   await expect(page.locator("#count")).toHaveText("Step 1 of 8");
-  await page.getByLabel("Whole starter").uncheck();
+  await expect(page.getByLabel("Assess all practices")).not.toBeChecked();
   await expect(button("Copy prompt")).toBeDisabled();
   await page.getByLabel("Local scratch files").check();
   const prompt = page.getByLabel("Agent prompt");
@@ -156,15 +156,17 @@ test("adopt one engineering practice or the whole set", async ({ page }) => {
     .click();
   const prompt = page.getByLabel("Agent prompt");
   await expect(prompt).toHaveValue(/linting/);
-  const picker = page.getByLabel("Engineering practice to adopt");
+  const picker = page.getByLabel("Engineering practice to assess");
   await expect(picker).toBeFocused();
   await expect(picker).toBeInViewport({ ratio: 1 });
   await picker.selectOption("Unit and regression testing");
-  await expect(prompt).toHaveValue(/Unit and regression testing.*Vitest/);
+  await expect(prompt).toHaveValue(/Unit and regression testing.*focused test/);
   await expect(prompt).not.toHaveValue(/linting|worktrees/);
-  await page.getByLabel("Whole starter").check();
+  if (!(await page.getByLabel("Assess all practices").isVisible()))
+    await page.locator("#scope-title").click();
+  await page.getByLabel("Assess all practices").check();
   await expect(picker).toBeHidden();
-  await expect(prompt).toHaveValue(/whole starter workflow/);
+  await expect(prompt).toHaveValue(/Recommend at most one change/);
 });
 
 test("the essentials picker stays visible on short screens", async ({
@@ -175,7 +177,7 @@ test("the essentials picker stays visible on short screens", async ({
   await page
     .getByRole("button", { name: "Build an essentials prompt" })
     .click();
-  const picker = page.getByLabel("Engineering practice to adopt");
+  const picker = page.getByLabel("Engineering practice to assess");
   await expect(picker).toBeFocused();
   await expect(picker).toBeInViewport({ ratio: 1 });
 });
@@ -278,10 +280,10 @@ test("prompt generation stays local after the guide loads", async ({
     requests.push(route.request().resourceType());
     return route.abort();
   });
-  await page.getByLabel("Whole starter").uncheck();
+  await expect(page.getByLabel("Assess all practices")).not.toBeChecked();
   await page.getByLabel("Knowledge and session handoff").check();
   const prompt = page.getByLabel("Agent prompt");
-  await expect(prompt).toHaveValue(/handoff\.md/);
+  await expect(prompt).toHaveValue(/checks run, blockers/);
   await page.getByRole("button", { name: "New project" }).click();
   await expect(prompt).toHaveValue(/new project/);
   expect(requests).toEqual([]);
@@ -301,12 +303,14 @@ for (const [orientation, viewport] of [
       await page
         .getByRole("button", { name: "Build an essentials prompt" })
         .tap();
-      const picker = page.getByLabel("Engineering practice to adopt");
+      const picker = page.getByLabel("Engineering practice to assess");
       const prompt = page.getByLabel("Agent prompt");
       await expect(picker).toBeInViewport({ ratio: 1 });
       await expect(prompt).toHaveValue(/linting/);
       await picker.selectOption("Unit and regression testing");
-      await expect(prompt).toHaveValue(/Unit and regression testing.*Vitest/);
+      await expect(prompt).toHaveValue(
+        /Unit and regression testing.*focused test/,
+      );
       await expect(prompt).not.toHaveValue(/linting/);
       await expect(picker).toBeInViewport({ ratio: 1 });
       const pickerBox = await picker.boundingBox();
@@ -327,3 +331,66 @@ for (const [orientation, viewport] of [
     },
   );
 }
+
+test("assess one problem before editing", async ({ page, context }) => {
+  await page.goto("./");
+  await page.getByRole("button", { name: "Two changes collide" }).click();
+  await expect(page.locator("#skip")).toContainText("one task");
+  await page.locator("#assess").click();
+  const copy = page.locator("#copy");
+  await expect(copy).toBeFocused();
+  await expect(copy).toBeInViewport({ ratio: 1 });
+  await page.getByLabel("Project context").fill("Two concurrent fixes");
+  const output = page.getByLabel("Agent prompt");
+  await expect(output).toHaveValue(
+    /Two concurrent fixes.*worktrees.*Wait for approval/s,
+  );
+  await expect(page.locator("#choices input:checked")).toHaveCount(1);
+  await expect(output).not.toHaveValue(/git worktree list/);
+  await page.getByLabel("Include examples").check();
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await copy.click();
+  await expect(page.locator("#feedback")).toHaveText("Copied");
+  const copied = await page.evaluate(() => navigator.clipboard.readText());
+  expect(copied).toContain("app.worktrees/55-fix-login");
+  expect(copied).toContain("git worktree list");
+  expect(copied).toContain("Wait for approval");
+  await page.getByLabel("Include examples").uncheck();
+  await expect(output).not.toHaveValue(/git worktree list/);
+});
+
+test("each problem leads to its own assessment question", async ({ page }) => {
+  await page.goto("./");
+  const problems = page.locator("#problems button");
+  const choices = page.locator("#choices label");
+  await expect(problems).toHaveCount(13);
+  await expect(choices).toHaveCount(13);
+  for (const [i, button] of (await problems.all()).entries()) {
+    await button.click();
+    const question = await page.locator("#question").innerText();
+    const title = await page.locator("#practice-title").innerText();
+    await expect(choices.nth(i)).toHaveText(title);
+    await page.locator("#assess").click();
+    await expect(choices.nth(i).locator("input")).toBeChecked();
+    const prompt = await page.locator("#prompt").inputValue();
+    expect(prompt).toContain(question);
+    expect(prompt).not.toContain("agentic-starter-ts");
+  }
+});
+
+test("read the assessment guide locally without an agent", async ({ page }) => {
+  await page.goto("./");
+  for (const name of [
+    "read the guide without an agent",
+    "Project assessment",
+  ]) {
+    await page.getByRole("link", { name, exact: true }).click();
+    await expect(page.locator("#assessment-guide")).toBeInViewport();
+    await expect(page.locator("#assessment-steps li")).toHaveCount(4);
+  }
+  await page.locator("#written-guide").click();
+  await expect(page.locator("body")).toContainText(
+    "## Assess without an agent",
+  );
+  await expect(page.locator("body")).toContainText("## Try one change");
+});

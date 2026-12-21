@@ -4,11 +4,12 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <title>
-      Agentic Starter · Engineering workflows with or without coding agents
+      Agentic Engineering Playbook · Engineering workflows with or without
+      coding agents
     </title>
     <meta
       name="description"
-      content="Explore an engineering workflow for people and coding agents. Bring the whole starter or just the parts you need into any repository."
+      content="Explore an engineering workflow for people and coding agents. Choose a practice and assess it in your project."
     />
     <link rel="icon" href="./favicon-blue.svg" type="image/svg+xml" />
     <script type="module" src="./src/main.ts"></script>
@@ -23,12 +24,12 @@
             width="26"
             height="26"
             alt=""
-          />agentic-starter<span>-ts</span></a
+          />agentic<span> engineering</span></a
         >
         <nav aria-label="Sections">
-          <a href="#how-it-works">Overview</a><a href="#practices">Practices</a
+          <a href="#start">Start here</a><a href="#practices">Practices</a
           ><a href="#workflow">Workflow</a><a href="#tools">Essentials</a
-          ><a href="#adopt">Adoption</a><a href="#guides">Guides</a>
+          ><a href="#adopt">Assessment</a><a href="#guides">Guides</a>
         </nav>
         <a class="repo" id="repo-link"
           ><svg viewBox="0 0 24 24" aria-hidden="true">
@@ -43,14 +44,14 @@
     <main id="main">
       <div class="wrap hero">
         <div>
-          <h1>Agentic Starter</h1>
+          <h1>Agentic Engineering Playbook</h1>
           <p>
-            A workflow for solo developers and small teams. Write the code
-            yourself or share work with Codex, Claude Code or Copilot.
+            Start with a problem you’ve seen twice. Explore one small change,
+            see when to skip it and decide how to test it in your own project.
           </p>
           <div class="actions">
-            <a class="button primary" href="#adopt"
-              ><i data-lucide="terminal"></i>Build a prompt</a
+            <a class="button primary" href="#start"
+              ><i data-lucide="terminal"></i>Find a practice</a
             >
             <a class="button" href="#workflow"
               ><i data-lucide="git-pull-request"></i>Explore workflow</a
@@ -65,8 +66,33 @@
           alt="A branch named with the issue number and short slug splits off main for coding, testing and review before merging."
         />
       </div>
+      <section id="start" class="wrap">
+        <h2><span>01</span>What slows you down?</h2>
+        <div class="finder">
+          <div role="group" aria-label="Recurring problems" id="problems"></div>
+          <article>
+            <div aria-live="polite">
+              <h3 id="practice-title"></h3>
+              <p id="benefit"></p>
+              <dl>
+                <dt>Ask</dt>
+                <dd id="question"></dd>
+                <dt>Try</dt>
+                <dd id="try"></dd>
+                <dt>Skip</dt>
+                <dd id="skip"></dd>
+                <dt>Verify</dt>
+                <dd id="check"></dd>
+              </dl>
+            </div>
+            <button class="button primary" id="assess">
+              Assess this practice →
+            </button>
+          </article>
+        </div>
+      </section>
       <section id="how-it-works" class="wrap">
-        <h2><span>01</span>How it works <small>Select to enlarge</small></h2>
+        <h2><span>↳</span>Example workflow <small>Select to enlarge</small></h2>
         <button
           class="figure"
           type="button"
@@ -241,9 +267,9 @@
       <section class="wrap" id="tools">
         <h2><span>04</span>Engineering essentials</h2>
         <p class="intro">
-          Run <code>pnpm check</code> for types, lint, formatting and unit
-          tests. Run <code>bash scripts/check-repo.sh</code> for Git and
-          documentation checks. Keep equivalent tools in your project.
+          For this site, run <code>pnpm check</code> for types, lint, formatting
+          and unit tests. Run <code>bash scripts/check-repo.sh</code> for Git
+          and documentation checks. Keep equivalent tools in your project.
           <a id="delivery-link">View the delivery diagram</a>
         </p>
         <details class="note checks">
@@ -295,12 +321,19 @@
         </button>
       </section>
       <section class="wrap" id="adopt">
-        <h2><span>05</span>Adoption prompt</h2>
+        <h2><span>05</span>Assess your project</h2>
         <p class="intro">
-          Working without an agent? Follow the
-          <a href="#guides">adoption checklist in Reference</a>. With an agent,
-          copy a prompt for the full starter or a single practice.
+          Choose a question to assess locally or
+          <a href="#assessment-guide">read the guide without an agent</a>. Your
+          selections stay in this browser.
         </p>
+        <label class="context"
+          >Project context (optional)
+          <input
+            id="context"
+            type="text"
+            placeholder="Solo Python tool, no CI. Screenshots keep showing up in Git."
+        /></label>
         <div class="adoption">
           <div>
             <div
@@ -314,14 +347,18 @@
             </div>
             <fieldset>
               <legend>Practices</legend>
+              <details open id="scope">
+                <summary id="scope-title">Choose practices</summary>
 
-              <label
-                ><input type="checkbox" id="all" checked /> Whole starter</label
-              >
-              <div id="choices"></div>
+                <label
+                  ><input type="checkbox" id="all" /> Assess all
+                  practices</label
+                >
+                <div id="choices"></div>
+              </details>
               <select
                 id="tool"
-                aria-label="Engineering practice to adopt"
+                aria-label="Engineering practice to assess"
                 hidden
               >
                 <option value="">All essentials</option>
@@ -332,6 +369,10 @@
             <div class="micro">
               <i data-lucide="terminal"></i> Prompt for your agent
             </div>
+            <label id="example-option"
+              ><input type="checkbox" id="include-examples" /> Include examples
+              and verification steps</label
+            >
             <textarea aria-label="Agent prompt" id="prompt" readonly></textarea>
             <div>
               <button id="copy" class="button primary">
@@ -354,11 +395,16 @@
       <section id="guides" class="wrap">
         <h2><span>06</span>Reference <small>docs/</small></h2>
         <div id="library"></div>
+        <article id="assessment-guide" tabindex="-1">
+          <h3>Assess without an agent</h3>
+          <ol id="assessment-steps"></ol>
+          <a id="written-guide">Read the full assessment guide (Markdown)</a>
+        </article>
       </section>
     </main>
     <footer class="wrap">
-      <span>Agentic Starter TS</span><a href="./credits.txt">Credits</a
-      ><a href="#overview">Back to top ↑</a>
+      <span>Agentic Engineering Playbook</span
+      ><a href="./credits.txt">Credits</a><a href="#overview">Back to top ↑</a>
     </footer>
   </body>
 </html>

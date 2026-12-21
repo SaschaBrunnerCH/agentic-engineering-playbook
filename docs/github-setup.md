@@ -1,12 +1,13 @@
 # One-time GitHub setup for people and agents
 
-You need admin access. Configure each project once in the **destination
-repository**. GitHub templates copy files but leave these settings to you.
-Confirm the repository and default branch. Keep stronger existing protections.
+Use this guide only if you choose a GitHub practice. Pick the relevant
+section and keep stronger existing protections. Confirm the repository,
+default branch and required permissions before proposing a change.
 
-For a new repository, publish the approved initial commit on `main` first.
-For an existing project, use its default branch and adopt the
-CI workflow (`.github/workflows/check.yml` in this starter) through a PR.
+For example, if a project already checks every PR, keep its working CI.
+If you need a new check, propose it through the project's usual review
+process. This playbook's `.github/workflows/check.yml` is an example for
+maintaining this site and its documentation.
 
 ## 1. Set merge defaults
 
@@ -42,7 +43,7 @@ Under **Workflow permissions**, select
 **Read repository contents and packages permissions**. Leave **Allow GitHub
 Actions to create and approve pull requests** unchecked. Save the changes.
 
-Keep fork PRs on read-only tokens without secrets. The starter's `verify`
+Keep fork PRs on read-only tokens without secrets. The playbook's `verify`
 job needs only read access to contents. It needs no repository secrets.
 
 Check existing workflows, **Settings → Pages** and any connected hosting
@@ -55,7 +56,7 @@ Under **Settings → Advanced Security**, enable the following where available.
 
 - Dependency graph, Dependabot alerts and Dependabot security updates.
   Review security update PRs through the normal workflow.
-- The starter’s `.github/dependabot.yml` groups routine Actions updates and
+- The playbook’s `.github/dependabot.yml` groups routine Actions updates and
   [sets a seven-day cooldown](engineering.md#before-adding-a-dependency).
   Review changes and keep actions pinned to full commit SHAs.
 - Secret scanning and push protection to detect leaks and block supported
@@ -89,8 +90,8 @@ ruleset** or edit the existing default-branch ruleset.
 
 ### Existing merge queues
 
-This starter assumes direct squash merges. If your repository requires a
-merge queue, keep it and leave submission to the owner. The starter’s
+This playbook assumes direct squash merges. If your repository requires a
+merge queue, keep it and leave submission to the owner. The playbook’s
 `verify` job also runs on `merge_group` so GitHub can check the queued result.
 When adapting CI, confirm each required check runs on both PRs and merge
 groups. Keep concurrent groups independent. See [GitHub’s merge queue guide](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/configuring-pull-request-merges/managing-a-merge-queue).
