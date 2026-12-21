@@ -31,7 +31,7 @@ export const practices = [
   [
     "flask-conical",
     "Test what changed",
-    "Run quick checks in CI and longer tests on your machine.",
+    "Run the verify job in CI and longer tests on your machine.",
     "Fast feedback",
     "Show the regression test failing before the fix and passing afterward when feasible. Retry failed and affected cases instead of repeating an entire slow suite. Report counts, reused results and skips. Zero tests prove nothing. The owner can say “skip long tests” in every mode.",
   ],
@@ -274,7 +274,7 @@ export function stage(index: number, mode: Mode) {
   if (mode === "Human-only" && title === "Test")
     return {
       heading: "Run the checks yourself",
-      body: "Write a regression test. Run the quick checks and headless browser tests. Try the change yourself if manual acceptance is required. Record both results separately.",
+      body: "Write a regression test. Run the required checks and headless browser tests. Try the change yourself if manual acceptance is required. Record both results separately.",
       kind,
       sample,
     };

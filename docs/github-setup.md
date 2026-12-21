@@ -42,7 +42,7 @@ Under **Workflow permissions**, select
 **Read repository contents and packages permissions**. Leave **Allow GitHub
 Actions to create and approve pull requests** unchecked. Save the changes.
 
-Keep fork PRs on read-only tokens without secrets. The starter's `quick`
+Keep fork PRs on read-only tokens without secrets. The starter's `verify`
 job needs only read access to contents. It needs no repository secrets.
 
 Check existing workflows, **Settings → Pages** and any connected hosting
@@ -81,16 +81,17 @@ ruleset** or edit the existing default-branch ruleset.
 3. Enable **Require a pull request before merging**. Allow only **Squash**
    and require conversation resolution. Set approvals according to the
    [review policy](#choose-a-review-policy) below.
-4. Enable **Require status checks to pass**. Add `quick` from **GitHub Actions**
-   (the job name, not the workflow name). Require branches to be up to date
-   before merging. Keep long-running tests local and add evidence to the PR.
+4. Enable **Require status checks to pass**. Select `verify` from **GitHub Actions**
+   or the [job you chose](adoption.md#choose-ci-checks-for-your-project).
+   Require branches to be up to date before merging. Keep long-running tests
+   local and add evidence to the PR.
 5. Save and confirm the ruleset is active on the default branch.
 
 ### Existing merge queues
 
 This starter assumes direct squash merges. If your repository requires a
 merge queue, keep it and leave submission to the owner. The starter’s
-`quick` job also runs on `merge_group` so GitHub can check the queued result.
+`verify` job also runs on `merge_group` so GitHub can check the queued result.
 When adapting CI, confirm each required check runs on both PRs and merge
 groups. Keep concurrent groups independent. See [GitHub’s merge queue guide](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/configuring-pull-request-merges/managing-a-merge-queue).
 
@@ -130,18 +131,15 @@ manual review. Keep the same merge criteria.
 
 ## 5. Verify on the first PR
 
-- [ ] The PR targets the default branch and shows `quick` as required.
+- [ ] The PR targets the default branch and shows the chosen job as required.
 - [ ] The merge area shows only squash merging and the intended review rules.
 - [ ] After an authorized merge, the issue linked with `Closes #…` closes
       and GitHub deletes the eligible same-repository task branch.
 - [ ] Confirm local cleanup removed the task branch and worktree.
 
-If you rename `quick`, run the replacement alongside it first. Once the new
-check passes, switch the required check in GitHub before removing the old job.
-
 ## PR builds and GitHub Pages
 
-The `quick` job in `check.yml` runs automatically on PRs.
+The `verify` job in `check.yml` runs automatically on PRs.
 The separate site build (`pr-build.yml`) runs **only on
 request** in this repository. Leave it optional in branch protection.
 

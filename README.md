@@ -97,12 +97,12 @@ for Copilot. Human-only projects can omit all three.
 
 For a web project, [request a PR build](docs/github-setup.md#pr-builds-and-github-pages)
 from **Actions → Build PR site**. Select the PR branch and download the
-result from that run. Updates to an open PR rerun the quick checks.
+result from that run. Updates to an open PR rerun `verify`.
 
 ## Engineering essentials
 
 Give contributors a fast way to check their own work. Run the smallest relevant
-test while editing, then run the same quick checks as CI. See
+test while editing, then run the same checks as CI. See
 [Engineering essentials](docs/engineering.md) to adopt one practice at a time with tools that fit your project.
 
 ## Project commands
@@ -121,8 +121,8 @@ under `~/dev` and run Git, the toolchain and browsers inside Linux.
 | Task | Command |
 | --- | --- |
 | Install the guide | `pnpm install --frozen-lockfile` |
-| Quick checks while editing | `bash scripts/check-repo.sh && pnpm check` |
-| Quick checks before a PR | `bash scripts/check-repo.sh origin/main...HEAD && pnpm check` |
+| Verify while editing | `bash scripts/check-repo.sh && pnpm check` |
+| Verify before a PR | `bash scripts/check-repo.sh origin/main...HEAD && pnpm check` |
 | Check strict TypeScript | `pnpm typecheck` |
 | Lint with Oxlint | `pnpm lint` |
 | Check or apply Prettier formatting | `pnpm format:check` or `pnpm format` |

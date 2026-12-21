@@ -5,11 +5,11 @@ permissions:
   contents: read
 
 concurrency:
-  group: quick-${{ github.event.pull_request.number || github.sha }}
+  group: verify-${{ github.event.pull_request.number || github.sha }}
   cancel-in-progress: true
 
 jobs:
-  quick:
+  verify:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:

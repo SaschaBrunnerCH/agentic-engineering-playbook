@@ -20,7 +20,7 @@ After release, verify the behavior users actually receive.
 
 ## Choose checks by change
 
-Start with the affected behavior. Keep the required quick checks in every PR.
+Start with the affected behavior. Keep the required checks in every PR.
 Use fixtures in CI. Run tests that call live third-party services separately,
 on demand with permission.
 
@@ -96,7 +96,7 @@ leaves required manual acceptance in place.
 Start with the interaction that changed. The guide runs three local
 [Playwright projects](../site/playwright.config.ts) in headless Chromium.
 Desktop and mobile run the full guide journeys. Tablet runs two focused
-checks with touch emulation. The required `quick` CI job runs no browser tests.
+checks with touch emulation. The required `verify` CI job runs no browser tests.
 
 ![The practice picker sits above the prompt on phones and portrait tablets, and beside it on landscape tablets and desktop.](diagrams/browser-coverage.png)
 
@@ -171,7 +171,7 @@ save diagnostics locally and report it.
 
 ## Example PR evidence
 
-![Local browser and long-running tests contribute a sanitized summary to the PR. GitHub Actions supplies the required quick check.](diagrams/checks.png)
+![Local browser and long-running tests contribute a sanitized summary to the PR. GitHub Actions supplies the required verify job.](diagrams/checks.png)
 
 [Editable Excalidraw source](diagrams/checks.excalidraw)
 

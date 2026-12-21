@@ -18,7 +18,7 @@ unused variables and runs in CI, keep it and document its command.
 | Unit and regression testing | Vitest runs fast `*.test.ts` cases independently of browsers and live services. | `pnpm test` locally and in CI |
 | Browser testing | Playwright runs separate `*.spec.ts` cases in an isolated preview at mobile and desktop sizes. | After UI changes, [build and test headlessly](testing.md#headless-browser-checks) locally. |
 | Documentation validation | A Python checker catches broken local links, missing diagram pairs and missing agent references. | `python3 scripts/check-docs.py` locally and in CI |
-| Continuous integration | GitHub Actions repeats the quick checks in a clean checkout with read-only permissions. | PRs and queued merges via `.github/workflows/check.yml` |
+| Continuous integration | The `verify` job repeats local checks in a clean checkout with read-only permissions. | PRs and queued merges via `.github/workflows/check.yml` |
 | Dependency maintenance | Dependabot proposes updates for pinned Actions and site dependencies. Review lockfile changes and test each PR. | Weekly via `.github/dependabot.yml` |
 | Secret protection | Enable GitHub secret scanning and push protection where available. Inspect diffs and sanitize evidence before sharing. | Configure once during [GitHub setup](github-setup.md). Push protection checks supported secrets on push. |
 
