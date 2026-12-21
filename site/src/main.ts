@@ -207,7 +207,7 @@ const tasks = list("tasks", [
   "Enable squash merges and automatic branch deletion.",
   "Keep PR workflow permissions read-only.",
   "Enable available dependency and secret alerts.",
-  "Verify the required quick check on the first PR.",
+  "Confirm that the first PR requires the verify job.",
 ]);
 const key =
   "starter-checklist-v1:" + location.pathname.replace(/\/index\.html$/, "/");

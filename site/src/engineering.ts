@@ -67,7 +67,7 @@ export const practices = [
     tool: "GitHub Actions",
     when: "PRs + merge groups",
     action: ".github/workflows/check.yml",
-    why: "A clean checkout exposes hidden local dependencies. The quick job repeats local checks on each PR.",
+    why: "A clean checkout exposes hidden local dependencies. The verify job repeats local checks on each PR.",
     adopt:
       "Mirror fast checks in a read-only PR job. Use fixtures for live services. Verify it before proposing it as a required check.",
   },

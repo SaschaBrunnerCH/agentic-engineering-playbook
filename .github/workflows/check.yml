@@ -5,11 +5,11 @@ permissions:
   contents: read
 
 concurrency:
-  group: quick-${{ github.event.pull_request.number || github.sha }}
+  group: verify-${{ github.event.pull_request.number || github.sha }}
   cancel-in-progress: true
 
 jobs:
-  quick: &checks
+  verify:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -26,4 +26,3 @@ jobs:
       - run: npm install --global pnpm@12.30.1
       - run: pnpm install --frozen-lockfile
       - run: pnpm check
-  verify: *checks
