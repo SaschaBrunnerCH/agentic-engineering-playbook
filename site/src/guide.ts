@@ -50,7 +50,7 @@ export const practices = [
     "Reproduce builds",
     "Pin tools and dependencies so builds behave consistently.",
     "Reproducibility",
-    "A build that passes on one laptop can fail in CI when package versions drift. A lockfile and frozen install keep them in sync. For this site, use the pinned Node and pnpm versions. Request a PR build in GitHub Actions when you need a downloadable artifact.",
+    "A build that passes on one laptop can fail in CI when package versions drift. A lockfile and frozen install keep them in sync. For this site, use the pinned Node and pnpm versions. Request a live preview in GitHub Actions and open the link on the PR. Check the commit before testing.",
   ],
   [
     "file-text",

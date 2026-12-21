@@ -1,0 +1,143 @@
+name: Preview PR site
+on:
+  workflow_dispatch:
+    inputs:
+      pr:
+        description: Open PR number
+        required: true
+        type: string
+  pull_request_target:
+    types: [closed]
+    branches: [main]
+
+permissions: {}
+
+concurrency:
+  group: preview-${{ inputs.pr || github.event.number }}
+  cancel-in-progress: false
+
+env:
+  PR: ${{ inputs.pr || github.event.number }}
+
+jobs:
+  build:
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && vars.PREVIEWS_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      sha: ${{ steps.resolve.outputs.sha }}
+      files: ${{ steps.site.outputs.files }}
+    steps:
+      - id: resolve
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          [[ "$PR" =~ ^[1-9][0-9]*$ ]]
+          gh api "repos/$GITHUB_REPOSITORY/pulls/$PR" |
+            jq -er --arg repo "$GITHUB_REPOSITORY" '
+              select(.state == "open" and .base.ref == "main" and .head.repo.full_name == $repo)
+              | "sha=" + .head.sha' >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: ${{ steps.resolve.outputs.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version-file: .node-version
+          package-manager-cache: false
+      - run: npm install --global pnpm@12.30.1
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build
+      # Pass the small static site in memory. Keep each environment value below 128 KiB.
+      - id: site
+        working-directory: site/dist
+        shell: python
+        run: |
+          import base64, json, os, pathlib
+          files = {str(p): base64.b64encode(p.read_bytes()).decode()
+                   for p in pathlib.Path('.').rglob('*') if p.is_file()}
+          data = json.dumps(files)
+          if len(data) > 480000:
+              raise SystemExit('Site exceeds the preview job output budget')
+          chunks = [data[i:i+120000] for i in range(0, 480000, 120000)]
+          with open(os.environ['GITHUB_OUTPUT'], 'a') as out:
+              print('files=' + json.dumps(chunks), file=out)
+
+  publish:
+    needs: build
+    if: >-
+      always() && !cancelled() && github.ref == 'refs/heads/main' &&
+      vars.PREVIEWS_ENABLED == 'true' &&
+      (needs.build.result == 'success' || github.event_name == 'pull_request_target')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    environment: pr-previews
+    permissions:
+      pull-requests: write
+    env:
+      SHA: ${{ needs.build.outputs.sha }}
+      TARGET: ${{ github.repository }}-previews
+    steps:
+      # Only check out the dedicated Pages branch. Never run the submitted site.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          repository: ${{ env.TARGET }}
+          ref: main
+          token: ${{ secrets.PREVIEW_TOKEN }}
+      - name: Replace or remove this PR directory
+        shell: python
+        env:
+          PART0: ${{ fromJSON(needs.build.outputs.files || '["","","",""]')[0] }}
+          PART1: ${{ fromJSON(needs.build.outputs.files || '["","","",""]')[1] }}
+          PART2: ${{ fromJSON(needs.build.outputs.files || '["","","",""]')[2] }}
+          PART3: ${{ fromJSON(needs.build.outputs.files || '["","","",""]')[3] }}
+        run: |
+          import base64, json, os, pathlib, re, shutil
+          pr = os.environ['PR']
+          if not re.fullmatch('[1-9][0-9]*', pr):
+              raise SystemExit('Invalid PR number')
+          root = pathlib.Path('pr-' + pr)
+          if root.exists():
+              shutil.rmtree(root)
+          if os.environ['GITHUB_EVENT_NAME'] == 'workflow_dispatch':
+              sha = os.environ['SHA']
+              if not re.fullmatch('[0-9a-f]{40}', sha):
+                  raise SystemExit('Invalid commit')
+              files = json.loads(''.join(os.environ[f'PART{i}'] for i in range(4)))
+              if not files.get('index.html'):
+                  raise SystemExit('Missing preview entry point')
+              for name, content in files.items():
+                  if not re.fullmatch(r'[a-zA-Z0-9_-][a-zA-Z0-9_.-]*(/[a-zA-Z0-9_-][a-zA-Z0-9_.-]*)*', name):
+                      raise SystemExit('Invalid preview path')
+                  path = root / sha / name
+                  path.parent.mkdir(parents=True, exist_ok=True)
+                  path.write_bytes(base64.b64decode(content, validate=True))
+      - name: Publish to the preview repository
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [[ "$GITHUB_EVENT_NAME" == workflow_dispatch ]]; then
+            gh api "repos/$GITHUB_REPOSITORY/pulls/$PR" |
+              jq -e --arg sha "$SHA" '.state == "open" and .base.ref == "main" and .head.sha == $sha'
+          fi
+          git add -A -- .
+          git diff --cached --quiet && exit 0
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m "Update preview for PR #$PR"
+          for attempt in 1 2 3; do
+            git push origin HEAD:main && exit 0
+            git pull --rebase origin main
+          done
+          exit 1
+      - name: Link the revision on the PR
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          url="https://${GITHUB_REPOSITORY_OWNER,,}.github.io/${TARGET#*/}/pr-$PR/$SHA/"
+          gh pr comment "$PR" --repo "$GITHUB_REPOSITORY" \
+            --body "[Open preview]($url) for $SHA. Pages may take a few minutes to publish. The next preview or PR closure retires this link."
