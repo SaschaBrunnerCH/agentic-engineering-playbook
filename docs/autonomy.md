@@ -103,7 +103,7 @@ deployment triggered by those merges. Start with one issue at a time.
 Before delegating merge authority, verify [default branch protection](github-setup.md#4-protect-the-default-branch),
 permission to merge directly without a [merge queue](github-setup.md#existing-merge-queues),
 an independent reviewer and a way to recover. Application changes require
-meaningful project tests in CI. The starter checks documentation, repository
+meaningful project tests in CI. The playbook checks documentation, repository
 hygiene and the optional guide. Add tests for your own application. If a prerequisite is missing, leave the PR for the owner.
 
 ## Review and fix

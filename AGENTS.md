@@ -14,7 +14,7 @@ In agent-merged mode, finish one assigned issue within scope and stop.
 Only autonomous mode may select the next issue.
 Project roles do not establish repository ownership or publication rights.
 
-**Only when maintaining this starter** — Document working agreements and
+**Only when maintaining this playbook** — Document working agreements and
 engineering practices. Leave project-specific scripts and automation to
 adopting projects.
 
@@ -96,5 +96,6 @@ Update examples and illustrations alongside the behavior they describe.
 
 - For drawings, read the [diagram guide](docs/diagrams.md). Default to
   editable Excalidraw files for new diagrams, sketches and wireframes.
-- For new or existing projects, follow the [adoption checklist](docs/adoption.md)
-  and [one-time GitHub setup](docs/github-setup.md) during initialization.
+- When helping another project, use the [assessment guide](docs/adoption.md).
+  Consult [GitHub setup](docs/github-setup.md) only for GitHub practices the
+  project has chosen.

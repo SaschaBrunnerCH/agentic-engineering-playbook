@@ -9,7 +9,7 @@ prompts, exits on completion and returns a failure status when a check fails.
 Choose the practice you need. For example, if your linter already catches
 unused variables and runs in CI, keep it and document its command.
 
-| Practice | How this starter implements it | When to run |
+| Practice | How this playbook implements it | When to run |
 | --- | --- | --- |
 | Reproducible installations | pnpm checks the manifest against the committed lockfile so worktrees use the same dependencies. | `pnpm install --frozen-lockfile` on setup, after lockfile changes and in CI |
 | Static type checking | TypeScript strict mode catches incompatible calls in source and tests without emitting files. | `pnpm typecheck` locally and in CI |

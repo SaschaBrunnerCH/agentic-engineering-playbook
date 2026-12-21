@@ -1,112 +1,50 @@
-# Agentic Starter TS
+# Agentic Engineering Playbook
 
-A GitHub workflow for solo developers and teams of up to five.
-[Start without agents](docs/adoption.md#start-without-agents) or delegate
-selected tasks to Codex, Claude Code or Copilot. Adopt one practice or the
-whole workflow in a new or existing project.
+A collection of engineering practices for people working with coding agents.
+Start with your own project, in any language. Pick a problem you recognize
+and try one change. Everything here is optional for other projects.
 
-**This starter focuses on working agreements and engineering practices.**
-Each adopting project writes its own scripts and automation as needed.
+## Where to start
 
-## How it works
+- **New project** — Build the first working example with your usual tools.
+  Write down the command that worked. Wait for a real need before adding process.
+- **Existing project** — [Find a recurring problem](practices/README.md)
+  and compare the proposed change with what you already do.
+- **Working with an agent** — Use the [assessment prompt](docs/adoption.md)
+  to review the trade-offs before making changes.
 
-![A developer or agent reads the issue, project rules and previous handoff, builds and tests in a worktree, and supplies evidence for review. Decisions, task history and session notes go to different places.](docs/diagrams/working-environment.svg)
+### Example · Agents keep guessing the test command
 
-Keep [lasting decisions](docs/documentation.md#where-knowledge-belongs) in the
-repository. Share sanitized results in the issue or PR when authorized.
-If work pauses, save the [session handoff](docs/workflow.md#handoff) at
-`.local/<task>/handoff.md` in the primary checkout so it survives worktree cleanup.
+Your README already explains how to run checks. If agents keep guessing,
+try adding one sentence to `AGENTS.md`.
 
-[Edit the overview in Excalidraw](docs/diagrams/working-environment.excalidraw)
+> Before handing back changes, run the fast checks under Project commands
+> in README.md and report any skips.
 
-## Try the interactive guide
+Start a fresh session and ask which checks apply to a small fix. Compare
+the answer with the README. If agents already find the right commands,
+skip this change.
 
-Explore engineering practices, compare review modes and build a prompt
-for your agent. Use the Node.js version in `.node-version` and the pnpm
-version in `package.json` (`packageManager`). GitHub Actions uses the npm
-version bundled with Node.js to install pnpm. Run the following in Bash.
+## Explore the reference
 
-```bash
-pnpm install --frozen-lockfile
-pnpm dev
-```
-
-Open the local URL printed by Vite. The demo site in `site/` is optional.
-You can use the workflow with any stack.
-
-## Take just one practice
-
-From your existing project, point your agent to this repository. For example:
-
-> Read https://github.com/SaschaBrunnerCH/agentic-starter-ts and adopt
-> only its `.local/` convention. Keep the rest of our workflow. Check that
-> Git ignores scratch files and show me the local diff.
-
-For worktrees, ask for the branch layout and post-merge cleanup instead.
-See [selective adoption](docs/adoption.md#take-only-what-you-need).
-
-## Plan the work
-
-One reviewable change needs one issue. For a larger feature, [define the
-outcome and split it into sub-issues](docs/planning.md). Each child delivers
-a testable result through its own PR. Verify the combined outcome before
-closing the parent.
-
-## How you work together
-
-Choose the mode **per task** based on risk and how involved you want to be.
-On the same product, you might review a login redesign yourself and delegate
-a routine wording fix through merge. The product owner sets the goal and
-priorities in every mode.
-
-| Mode | What you decide |
+| Question | Guide |
 | --- | --- |
-| Human-only | Write, test, review and merge the change yourself or with teammates. |
-| Agent test author | Delegate only test writing. You code, run the tests, review the full diff and merge. |
-| Human-coded | Write the code and fixes. Delegate checks and independent review, then merge yourself. |
-| Human-supervised (default) | Assign the issue, review the code and approve the commit. |
-| [Agent-reviewed](docs/autonomy.md#agent-reviewed-mode) | Assign the issue and decide on the exact commit after independent agent review. |
-| [Agent-merged](docs/autonomy.md#agent-merged-mode) | Assign one eligible issue. Agents review, merge within scope, verify, clean up and stop. |
-| [Autonomous](docs/autonomy.md#autonomous-mode) | Set the queue and limits. Agents select eligible issues and repeat the delivery process. |
+| What should I try or skip? | [Practice examples](practices/README.md) |
+| Which decisions can I delegate? | [Seven delivery modes](docs/autonomy.md) |
+| How can we coordinate parallel tasks? | [Planning](docs/planning.md) and [worktrees](docs/workflow.md) |
+| How do I know a change works? | [Engineering](docs/engineering.md) and [testing](docs/testing.md) |
+| What should survive a session? | [Documentation](docs/documentation.md) and [diagrams](docs/diagrams.md) |
+| How does this project handle releases? | [GitHub setup](docs/github-setup.md) |
 
-The project owner must enable delegation. With two or more people,
-[another person must approve](docs/github-setup.md#choose-a-review-policy).
-Sensitive changes always go to the owner.
+The detailed guides describe how we maintain this playbook. Borrow individual
+ideas as needed. The site, scripts, dependencies and GitHub workflows stay here.
 
-Choose [manual tests](docs/testing.md#manual-testing) separately for each task.
-A person can try a local or PR build before merge and verify the shipped version after release.
+## Run the interactive guide
 
-![A product owner sets the goal. The seven modes differ in assignment, coding, checks, review and merge authority. After release the customer gives feedback to guide the next priority.](docs/diagrams/delivery-modes.svg)
-
-A merged change may still be waiting for release. Follow the project's
-[release policy](docs/github-setup.md#deployment-and-recovery), verify what
-users received and bring their feedback to the product owner. In solo
-projects the product owner and user can be the same person.
-
-[Edit the comparison](docs/diagrams/delivery-modes.excalidraw) · [Human-supervised example](docs/diagrams/github-workflow.svg) · [Agent-reviewed example](docs/autonomy.md#agent-reviewed-mode) · [Agent-merged example](docs/autonomy.md#agent-merged-mode) · [Autonomous loop](docs/autonomy.md#autonomous-mode)
-
-## Adopt
-
-Start with Git, Bash and Python 3 for documentation checks. Agent merges
-use GitHub CLI (`gh`). The site toolchain is only needed for the demo.
-
-1. Follow the [adoption checklist](docs/adoption.md) for a new or existing project.
-2. Write the [project README](docs/documentation.md) and adapt the commands below.
-3. Complete the [one-time GitHub setup](docs/github-setup.md).
-
-For agent-assisted projects, keep shared rules in `AGENTS.md`. Codex reads
-it directly. Add `CLAUDE.md` for Claude Code or `.github/copilot-instructions.md`
-for Copilot. Human-only projects can omit all three.
-
-For a web project, [request a PR build](docs/github-setup.md#pr-builds-and-github-pages)
-from **Actions → Build PR site**. Select the PR branch and download the
-result from that run. Updates to an open PR rerun `verify`.
-
-## Engineering essentials
-
-Give contributors a fast way to check their own work. Run the smallest relevant
-test while editing, then run the same checks as CI. See
-[Engineering essentials](docs/engineering.md) to adopt one practice at a time with tools that fit your project.
+Use Node from `.node-version` and pnpm from `package.json`. Run
+`pnpm install --frozen-lockfile` and `pnpm dev`. Open the printed local URL,
+choose “Two changes collide” and build a prompt to assess worktrees.
+The guide reads its examples from [the practice library](practices/README.md).
 
 ## Project commands
 

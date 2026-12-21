@@ -1,3 +1,4 @@
+import assessment from "../../docs/adoption.md?raw";
 import "@fontsource-variable/manrope";
 import "./style.css";
 import {
@@ -25,6 +26,7 @@ import {
   essentials,
   repository,
   defaultBranch,
+  examples,
   practices,
   parts,
   makePrompt,
@@ -157,16 +159,34 @@ function list(id: string, labels: string[]) {
 }
 let isNew = false;
 const choices = list("choices", parts);
+const context = el("context") as HTMLInputElement;
+const scope = el("scope") as HTMLDetailsElement;
+const includeExamples = el("include-examples") as HTMLInputElement;
+includeExamples.onchange = update;
+context.oninput = update;
 function update() {
   const selected = parts.filter((_, i) => choices[i].checked);
   all.checked = selected.length === parts.length && !picker.value;
   all.indeterminate = selected.length > 0 && !all.checked;
   picker.hidden = all.checked || !selected.includes(essentials);
   if (picker.hidden) picker.value = "";
+  el("scope-title").textContent =
+    selected.length === 1
+      ? selected[0]
+      : selected.length
+        ? `${selected.length} practices selected`
+        : "Choose practices";
+  const hasExamples = selected.some(
+    (part) => part !== essentials || !picker.value,
+  );
+  el("example-option").hidden = !hasExamples;
+  if (!hasExamples) includeExamples.checked = false;
   prompt.value = makePrompt(
     isNew,
     selected,
     engineering.find(({ name }) => name === picker.value),
+    context.value,
+    includeExamples.checked,
   );
   prompt.placeholder = "Select at least one practice.";
   copy.disabled = !selected.length;
@@ -180,11 +200,37 @@ function toggleAll() {
 toggleAll();
 all.onchange = toggleAll;
 picker.onchange = update;
-el("tools-only").onclick = () => {
+function focusPractice(part: string) {
   picker.value = "";
-  choices.forEach((choice, i) => (choice.checked = parts[i] === essentials));
+  choices.forEach((choice, i) => (choice.checked = parts[i] === part));
   update();
+  scope.open = !window.matchMedia("(max-width: 600px)").matches;
   el("adopt").scrollIntoView();
+}
+examples.forEach(({ problem }) => {
+  const button = document.createElement("button");
+  button.textContent = problem;
+  el("problems").append(button);
+});
+function showExample(index: number) {
+  const example = examples[index];
+  select("problems", index);
+  el("practice-title").textContent = example.part;
+  el("benefit").textContent = example.benefit;
+  el("question").textContent = example.question;
+  el("try").textContent = example.attempt;
+  el("skip").textContent = example.skip;
+  el("check").textContent = example.check;
+  el("assess").onclick = () => {
+    focusPractice(example.part);
+    copy.focus({ preventScroll: true });
+    copy.scrollIntoView({ block: "nearest" });
+  };
+}
+group("problems", showExample);
+showExample(0);
+el("tools-only").onclick = () => {
+  focusPractice(essentials);
   picker.scrollIntoView({ block: "nearest" });
   picker.focus();
 };
@@ -277,10 +323,22 @@ refreshPlan();
 el("library").innerHTML = guides
   .map(
     ([file, name]) =>
-      `<a href="${repository}/blob/${defaultBranch}/docs/${file}.md">${name}${icon("arrow-up-right")}</a>`,
+      `<a href="${file === "adoption" ? "#assessment-guide" : `${repository}/blob/${defaultBranch}/docs/${file}.md`}">${name}${icon("arrow-up-right")}</a>`,
   )
   .join("");
 
+const writtenGuide = el("written-guide") as HTMLAnchorElement;
+writtenGuide.href = URL.createObjectURL(
+  new Blob([assessment], { type: "text/plain;charset=utf-8" }),
+);
+const stepsText = assessment
+  .split("## Assess without an agent")[1]
+  .split("## ")[0];
+for (const step of stepsText.trim().split(/\n(?=\d+\. )/)) {
+  const li = document.createElement("li");
+  li.textContent = step.replace(/^\d+\. /, "");
+  el("assessment-steps").append(li);
+}
 const viewer = el("viewer") as HTMLDialogElement;
 (el("environment") as HTMLImageElement).src = environment;
 document

@@ -866,6 +866,8 @@ footer {
     max-width: 396px;
     justify-self: center;
   }
+}
+@media (max-width: 840px) {
   .bar {
     flex-wrap: wrap;
     padding-block: 10px;
@@ -877,6 +879,8 @@ footer {
     font-size: clamp(10px, 3vw, 12px);
     gap: 0;
   }
+}
+@media (max-width: 760px) {
   .practices summary {
     min-height: 40px;
   }
@@ -1236,4 +1240,113 @@ h2 {
 .intro a {
   color: var(--accent);
   text-decoration: underline;
+}
+#start {
+  margin-bottom: 16px;
+}
+.finder {
+  display: grid;
+  grid-template-columns: 30% 1fr;
+}
+#problems {
+  overflow-y: auto;
+  max-height: 420px;
+  padding: 14px;
+  background: #f4f6fa;
+}
+#problems button {
+  display: block;
+  text-align: left;
+  width: 100%;
+  padding: 13px 14px;
+  border: 1px solid transparent;
+  background: transparent;
+  font-weight: 700;
+}
+#problems button:hover {
+  background: #e2ebf7;
+}
+#problems button[aria-pressed="true"] {
+  background: var(--accent);
+  color: white;
+  border-radius: 7px;
+}
+.finder article {
+  padding: 22px 26px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.finder h3 {
+  font-size: 21px;
+  margin-bottom: 5px;
+}
+.finder dl {
+  display: grid;
+  grid-template-columns: 60px 1fr;
+  gap: 12px;
+  margin: 18px 0;
+}
+.finder dt {
+  font-weight: 800;
+  color: var(--accent);
+}
+.finder dd {
+  margin: 0;
+}
+.context {
+  margin: 12px 16px;
+  display: grid;
+  gap: 6px;
+}
+#context {
+  width: 100%;
+  height: 40px;
+  background: white;
+  border: 1px solid var(--line);
+  padding: 8px;
+  border-radius: 6px;
+  font: inherit;
+}
+@media (max-width: 760px) {
+  .finder {
+    grid-template-columns: 1fr;
+  }
+  .finder article {
+    padding: 16px;
+  }
+  #problems {
+    max-height: 190px;
+  }
+  #problems button {
+    padding: 8px;
+  }
+}
+#scope summary {
+  padding: 8px 24px 8px 0;
+}
+#example-option {
+  margin-bottom: 10px;
+}
+#example-option[hidden] {
+  display: none;
+}
+#assessment-guide {
+  padding: 18px;
+  border-top: 1px solid var(--line);
+}
+#assessment-guide ol {
+  padding-left: 20px;
+  line-height: 1.8;
+}
+#assessment-guide a {
+  color: var(--accent);
+  text-decoration: underline;
+}
+#copy {
+  scroll-margin-bottom: 12px;
+}
+@media (max-width: 600px) {
+  .prompt textarea {
+    max-height: min(210px, 28vh);
+  }
 }
