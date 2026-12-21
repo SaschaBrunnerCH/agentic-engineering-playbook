@@ -71,8 +71,8 @@ adopting projects.
   or affected cases. Report commands, results and gaps, or say nothing ran.
   Sanitize evidence before sharing.
   Wait for a person to confirm any required pre-merge manual test.
-- Run the [PR site build](docs/github-setup.md#pr-builds-and-github-pages) only
-  on explicit request for the selected branch.
+- Run the [PR site preview](docs/github-setup.md#pr-previews-and-github-pages) only
+  on explicit request for the selected PR.
 - Use isolated headless browsers for all browser tasks unless the owner
   explicitly requests a visible window.
 - Open a PR when authorized. Apply the [review and merge policy](docs/autonomy.md)

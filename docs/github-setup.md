@@ -33,7 +33,7 @@ allowed actions, check which actions each job actually uses.
 | Workflow | Actions to allow |
 | --- | --- |
 | PR checks | `actions/checkout` and `actions/setup-node` |
-| Optional PR site build | Both above plus `actions/upload-artifact` |
+| Optional PR preview | `actions/checkout` and `actions/setup-node` |
 | Optional Pages deployment | `actions/checkout`, `actions/setup-node`, `actions/upload-pages-artifact` and `actions/deploy-pages` |
 
 This site uses `actions/setup-node` for its TypeScript checks and builds.
@@ -139,21 +139,52 @@ manual review. Keep the same merge criteria.
       and GitHub deletes the eligible same-repository task branch.
 - [ ] Confirm local cleanup removed the task branch and worktree.
 
-## PR builds and GitHub Pages
+## PR previews and GitHub Pages
 
-The `verify` job in `check.yml` runs automatically on PRs.
-The separate site build (`pr-build.yml`) runs **only on
-request** in this repository. Leave it optional in branch protection.
+Keep the automatic `verify` check required. When someone needs to try a
+web change, offer a temporary link to that revision. Keep previews optional
+and separate from the production deployment.
 
-The manual build uses the same locked dependencies and `pnpm build` as
-local development. Only `site/dist/` goes into the artifact.
+### Request a preview
 
-1. Once the workflow is on the default branch, open **Actions → Build PR site
-   → Run workflow**. Select the PR's branch in this repository and run it.
-2. Check the run's commit against the PR head. Download `site-<commit SHA>`
-   from **Artifacts** on that run. The download expires after three days.
-3. Request another build only when needed. Pushing new commits does not
-   rebuild the site. Treat downloaded PR code as untrusted.
+After setup, open **Actions → Preview PR site → Run workflow**. Select
+`main` for the trusted workflow and enter the number of an open PR from
+this repository targeting `main`. Only request previews for code you trust
+and can publish publicly.
+
+For example, for PR #23, open **Open preview** in the PR comment and
+compare the SHA with the PR head. Allow a few minutes for Pages to update.
+Try the prompt builder and check the illustrations. A push alone leaves
+the old preview in place. Request another run to replace it and update the
+same PR comment. Requests and cleanup runs queue per PR. Closing or merging
+the PR retires the link and removes its directory from the published site,
+even if the PR changed target branches. Retrying an old cleanup leaves a
+reopened PR’s preview alone. Earlier files remain in the preview
+repository’s Git history.
+
+### Enable previews (owner)
+
+1. Create a public repository named `agentic-engineering-playbook-previews`
+   under the same account. Initialize `main` with an empty `.nojekyll` file.
+   In **Settings → Pages**, choose **Deploy from a branch**, `main`, `/ (root)`.
+   Use the default GitHub Pages URL. Separate repositories under the same
+   account share a browser origin. Keep sensitive data off that origin.
+2. In the playbook repository, create the `pr-previews` environment.
+   Restrict deployments to the `main` branch. Add `PREVIEW_TOKEN` there
+   as an environment secret. Use a fine-grained token limited to the
+   preview repository with **Contents** read and write access.
+3. Once `pr-preview.yml` is on `main`, set the playbook repository’s Actions
+   variable `PREVIEWS_ENABLED` to `true`. Try a test PR, request a second
+   revision and confirm the first URL disappears. Close the PR and verify
+   the second URL disappears too. Confirm the production guide still works.
+
+The read-only build passes the small static site directly to a separate
+job through [job outputs](https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax#jobsjob_idoutputs).
+The workflow stops if the encoded site exceeds 480,000 characters. The
+publisher writes only validated file paths and never executes the site.
+If publication fails, check the workflow and preview repository’s Pages
+run. Retry cleanup after a failed close run. To disable previews, remove
+the variable, unpublish the preview site and revoke the token.
 
 ### Publish the guide (optional)
 
@@ -169,7 +200,7 @@ Confirm the site is suitable for public viewing before enabling it.
    Check the deployment URL, illustrations and prompt builder. Follow the
    GitHub, library and practice links to confirm the repository, branch
    and section are correct. Each subsequent
-   merge rebuilds the site from that branch. PR artifacts never deploy.
+   merge rebuilds the site from that branch. PR previews use their own repository.
 4. Remove the variable to stop future deployments. Unpublish the existing
    site separately in Pages settings if needed.
 

@@ -87,7 +87,7 @@ Decide in the issue whether a person needs to try the change, who will do
 it and what success looks like. A documentation typo may need no manual
 test. For a login retry fix, check both the interaction and the result.
 
-- **Before merge**, try a local build or a PR build requested for the
+- **Before merge**, try a local build or open the live PR preview for the
   revision. With a test account, enter a wrong password, then retry.
   Can you see the error and sign in without refreshing? Record the tester,
   build or SHA, device and outcome in the PR. If required, wait for a
