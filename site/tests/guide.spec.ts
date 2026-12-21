@@ -450,3 +450,26 @@ test("new project works without prior selections", async ({ page }) => {
     /Shared agent instructions/,
   );
 });
+
+test("the renamed Pages site uses direct links and preserves checklist progress", async ({
+  page,
+}) => {
+  const repo =
+    "https://github.com/SaschaBrunnerCH/agentic-engineering-playbook";
+  await page.addInitScript(() => {
+    localStorage.setItem(
+      "starter-checklist-v1:/agentic-starter-ts/",
+      JSON.stringify([true, false, true, false, false]),
+    );
+  });
+  await page.goto("./index.html");
+  await expect(page.locator("#repo-link")).toHaveAttribute("href", repo);
+  await expect(page.locator("#prompt")).toHaveValue(
+    /github\.com\/SaschaBrunnerCH\/agentic-engineering-playbook\b/,
+  );
+  await expect(page.locator("#progress")).toHaveText("2 / 5");
+  await page.locator("#setup summary").click();
+  await page.locator("#reset").click();
+  await page.goto("./");
+  await expect(page.locator("#progress")).toHaveText("0 / 5");
+});

@@ -1,4 +1,4 @@
-"""Check local documentation links and starter conventions without network access."""
+"""Check local documentation links and playbook conventions without network access."""
 
 import os
 import re

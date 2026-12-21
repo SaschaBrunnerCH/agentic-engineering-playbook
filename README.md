@@ -1,8 +1,9 @@
 # Agentic Engineering Playbook
 
-A collection of engineering practices for people working with coding agents.
-Start with your own project, in any language. Pick a problem you recognize
-and try one change. Everything here is optional for other projects.
+A practical guide for solo developers and small teams working with coding
+agents. [Explore 13 engineering practices and build a prompt](https://saschabrunnerch.github.io/agentic-engineering-playbook/)
+for your project, in any language. Pick a problem you recognize and try
+one change.
 
 ## Where to start
 

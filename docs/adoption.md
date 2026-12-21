@@ -16,7 +16,7 @@ Use this prompt in the project you want to improve. Add a specific incident
 if you have one. Without an agent, use the same questions in a short review.
 
 > Review this project using the Agentic Engineering Playbook at
-> https://github.com/SaschaBrunnerCH/agentic-starter-ts. Read its
+> https://github.com/SaschaBrunnerCH/agentic-engineering-playbook. Read its
 > practices/README.md and follow the guide for a problem you can substantiate.
 > Inspect our working agreements, checks and a recent change. Ask if evidence
 > is unclear. Compare our approach with the relevant section and cite it.

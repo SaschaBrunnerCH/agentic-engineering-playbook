@@ -78,7 +78,7 @@ describe("adoption prompt", () => {
     expect(makePrompt("practice", [])).toBe("");
   });
   it.each(examples)(
-    "assesses $part without importing starter rules",
+    "assesses $part without importing playbook rules",
     (item) => {
       const prompt = makePrompt("practice", [item.part]);
       expect(prompt).toContain(publishedGuide(item.guidePath));
