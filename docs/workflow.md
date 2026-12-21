@@ -151,18 +151,18 @@ summary in the issue or PR when authorized.
 Keep drafts, notes, logs, screenshots and evidence in the **primary checkout's**
 ignored `.local/` so they survive worktree cleanup. Verify with
 `git check-ignore .local/probe`. Use short lowercase hyphenated slugs and
-at least five digits for GitHub numbers. Create folders as needed. Keep only the
-following categories and an optional `README.md` at the root.
+at least five digits for GitHub numbers. For new work, create folders under the
+following categories as needed. An optional `.local/README.md` can index them.
 
 - `.local/issues/00055-fix-login/` for task work
 - `.local/prs/00057-fix-login/` for PR-specific review
-- `.local/dated/2026-10/20261018-1430_browser-check/` for one-offs, using UTC
+- `.local/dated/20261018-1430_browser-check/` for one-offs, using UTC
 - `.local/topics/browser-testing/` for recurring work across issues
 - `.local/cache/browser/` for files you can regenerate safely
 
-Keep existing paths stable through title changes and closure, including
-folders created under older layouts. If you move a folder, update and verify
-links to and from it.
+Never cache or automatically delete evidence.
+Reuse existing folders, including older layouts, through title changes and
+closure. If you move a folder, update and verify links to and from it.
 
 Within a topic, group notes by subject or dated activity, for example
 `topics/browser-testing/webgpu/20261018-1430_baseline/`. Keep issue-specific

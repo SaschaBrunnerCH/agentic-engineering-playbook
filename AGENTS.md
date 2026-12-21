@@ -14,8 +14,8 @@ In agent-merged mode, finish one assigned issue within scope and stop.
 Only autonomous mode may select the next issue.
 Project roles do not establish repository ownership or publication rights.
 
-**Starter scope** — Document working agreements and engineering practices.
-Leave project-specific tooling and automation to the adopting project.
+**Only when maintaining this starter** — Document working agreements and
+engineering practices. Leave project-specific tooling to adopting projects.
 
 ## Boundaries
 
@@ -55,15 +55,15 @@ Leave project-specific tooling and automation to the adopting project.
   `<repo>.worktrees/` beside the primary checkout. Coordinate with other agents.
 - Before writing [scratch files](docs/workflow.md#scratch-files), create or
   reuse a folder in the primary checkout's ignored `.local/`. Keep worktrees
-  outside it. At its root, allow only the categories below and an optional
-  `README.md`. Create folders as needed. Use short lowercase hyphenated slugs
-  and at least five digits for GitHub numbers. Keep paths stable through
-  renames and closure. Reuse existing task folders even under older layouts.
+  outside it. Use the categories below for new work. Reuse existing folders
+  in older layouts. Keep paths stable through title changes and closure.
+  Use short lowercase hyphenated slugs and at least five digits for GitHub
+  numbers. Never cache or automatically delete evidence.
   - Issue — `issues/00055-fix-login/`
   - PR review — `prs/00057-fix-login/`
-  - One-off — `dated/2026-10/20261018-1430_browser-check/` (UTC)
+  - One-off — `dated/20261018-1430_browser-check/` (UTC)
   - Ongoing topic — `topics/browser-testing/`. Link to issue evidence.
-  - Regenerable files only — `cache/browser/`. Never auto-delete evidence.
+  - Cache — `cache/browser/` for files you can regenerate safely.
 - Follow the [project commands](README.md#project-commands) and
   [testing guide](docs/testing.md). Keep CI fast. Honor “skip long tests”
   in every mode. Otherwise run slow tests locally and rerun only failed
