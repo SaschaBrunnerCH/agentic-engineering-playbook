@@ -45,6 +45,11 @@ Review the relevant practice again when the situation changes.
 
 ## Choose CI checks for your project
 
+If CI fails after a local pass, compare the failing command, runtime version
+and dependency installation on the same revision. For example, if a test
+passes only with a local build directory, reproduce it in a clean checkout
+and check whether the test needs an explicit build step.
+
 If you choose CI, reuse existing jobs that work. For example, a project
 starting from scratch could group fast checks and a meaningful test in one
 job called `verify`. Document how to run the same checks locally.

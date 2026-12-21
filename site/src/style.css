@@ -1350,3 +1350,14 @@ h2 {
     max-height: min(210px, 28vh);
   }
 }
+.practice-links {
+  margin-bottom: 16px;
+  font-size: 13px;
+}
+.practice-links a {
+  color: var(--accent);
+  text-decoration: underline;
+}
+#first-run {
+  margin-top: 16px;
+}

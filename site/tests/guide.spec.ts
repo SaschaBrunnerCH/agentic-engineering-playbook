@@ -17,12 +17,12 @@ test("explore the workflow, select one practice and save setup progress", async 
   const button = (name: string) =>
     page.getByRole("button", { name, exact: true });
   await expect(page.locator("#problems")).toBeInViewport();
-  await expect(button("How it works")).toHaveAccessibleDescription(
+  await expect(button("Example workflow")).toHaveAccessibleDescription(
     /previous handoff.*worktree.*review/,
   );
-  await button("How it works").click();
+  await button("Example workflow").click();
   await expect(
-    page.getByRole("dialog", { name: "How it works" }),
+    page.getByRole("dialog", { name: "Example workflow" }),
   ).toBeVisible();
   await expect(page.locator("#enlarged")).toHaveAttribute(
     "alt",
@@ -284,8 +284,21 @@ test("prompt generation stays local after the guide loads", async ({
   await page.getByLabel("Knowledge and session handoff").check();
   const prompt = page.getByLabel("Agent prompt");
   await expect(prompt).toHaveValue(/checks run, blockers/);
+  await page.getByRole("button", { name: "Two changes collide" }).click();
+  await page.locator("#assess").click();
+  await page.getByLabel("Project context").fill("Synthetic photo sorter");
+  await page.getByLabel("Include examples").check();
+  await expect(prompt).toHaveValue(
+    /Synthetic photo sorter.*git worktree list/s,
+  );
+  const before = await prompt.inputValue();
   await page.getByRole("button", { name: "New project" }).click();
-  await expect(prompt).toHaveValue(/new project/);
+  await expect(prompt).toHaveValue(
+    /new project.*Synthetic photo sorter.*smallest working example/s,
+  );
+  await expect(page.locator("#practice-options")).toBeHidden();
+  await page.getByRole("button", { name: "Existing project" }).click();
+  await expect(prompt).toHaveValue(before);
   expect(requests).toEqual([]);
 });
 
@@ -361,12 +374,22 @@ test("assess one problem before editing", async ({ page, context }) => {
 
 test("each problem leads to its own assessment question", async ({ page }) => {
   await page.goto("./");
+  await page.getByRole("link", { name: "Practices", exact: true }).click();
+  await expect(page.locator("#start")).toBeInViewport();
+  await expect(page.locator("#practice-library")).toHaveAttribute(
+    "href",
+    /\/blob\/main\/practices\/README.md$/,
+  );
   const problems = page.locator("#problems button");
   const choices = page.locator("#choices label");
   await expect(problems).toHaveCount(13);
   await expect(choices).toHaveCount(13);
   for (const [i, button] of (await problems.all()).entries()) {
     await button.click();
+    await expect(page.locator("#practice-guide")).toHaveAttribute(
+      "href",
+      /\/blob\/main\/docs\/.+\.md/,
+    );
     const question = await page.locator("#question").innerText();
     const title = await page.locator("#practice-title").innerText();
     await expect(choices.nth(i)).toHaveText(title);
@@ -388,9 +411,31 @@ test("read the assessment guide locally without an agent", async ({ page }) => {
     await expect(page.locator("#assessment-guide")).toBeInViewport();
     await expect(page.locator("#assessment-steps li")).toHaveCount(4);
   }
+  await expect(page.locator("#full-guide")).toHaveAttribute(
+    "href",
+    /\/docs\/adoption.md$/,
+  );
+  const opened = page.waitForEvent("popup");
   await page.locator("#written-guide").click();
-  await expect(page.locator("body")).toContainText(
+  const localGuide = await opened;
+  await expect(localGuide.locator("body")).toContainText(
     "## Assess without an agent",
   );
-  await expect(page.locator("body")).toContainText("## Try one change");
+  await expect(localGuide.locator("body")).toContainText("## Try one change");
+  await localGuide.close();
+  await expect(page.locator("#assessment-guide")).toBeInViewport();
+});
+
+test("new project works without prior selections", async ({ page }) => {
+  await page.goto("./#adopt");
+  await page.getByRole("button", { name: "New project" }).click();
+  await expect(page.locator("#copy")).toBeEnabled();
+  await expect(page.locator("#prompt")).toHaveValue(/smallest working example/);
+  await page.locator("#assess").click();
+  await expect(
+    page.getByRole("button", { name: "Existing project" }),
+  ).toHaveAttribute("aria-pressed", "true");
+  await expect(page.locator("#prompt")).toHaveValue(
+    /Shared agent instructions/,
+  );
 });

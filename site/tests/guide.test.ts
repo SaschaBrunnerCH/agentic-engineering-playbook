@@ -1,7 +1,10 @@
+import assessment from "../../docs/adoption.md?raw";
 import { describe, it, expect } from "vitest";
 import { existsSync, globSync, readFileSync } from "node:fs";
 import {
+  assessmentSteps,
   examples,
+  essentials,
   parsePractices,
   guides,
   environment,
@@ -28,7 +31,9 @@ describe("adoption prompt", () => {
   it("keeps a single engineering practice in scope when all other practices are selected", () => {
     const prompt = makePrompt(false, parts, practices[0]);
     expect(prompt).toContain(practices[0].name);
-    expect(prompt).not.toContain("whole starter");
+    expect(prompt).not.toContain(
+      examples.find((item) => item.part === essentials)!.question,
+    );
   });
   it("preserves team approval when adopting only the merge policy", () => {
     const prompt = makePrompt(false, ["Review and merge policy"]);
@@ -58,7 +63,7 @@ describe("adoption prompt", () => {
     }
   });
   it("supports complete and empty selections", () => {
-    expect(makePrompt(true, parts)).toContain("Recommend at most one change");
+    expect(makePrompt(false, parts)).toContain("Recommend at most one change");
     expect(examples.length).toBeGreaterThan(0);
     for (const item of examples) {
       expect(parts).toContain(item.part);
@@ -67,35 +72,56 @@ describe("adoption prompt", () => {
     }
     expect(makePrompt(false, [])).toBe("");
   });
+  it.each(examples)(
+    "assesses $part without importing starter rules",
+    (item) => {
+      const prompt = makePrompt(false, [item.part]);
+      expect(prompt).toContain(item.question);
+      expect(prompt).toContain("Recommend no change");
+      expect(prompt).toContain("Wait for approval");
+      expect(prompt).not.toMatch(
+        /https?:|agentic-starter|<issue>|docs\/engineering|seven-day cooldown|Excalidraw/,
+      );
+    },
+  );
+  it("keeps the assessment choices aligned with the practice library", () => {
+    expect(new Set(parts).size).toBe(13);
+    expect(parts[0]).toBe("Shared agent instructions");
+    expect(makePrompt(true, parts)).not.toContain(repository);
+  });
+  it.each(practices)(
+    "assesses $name without prescribing the site's tool",
+    (practice) => {
+      const prompt = makePrompt(false, ["Engineering essentials"], practice);
+      expect(prompt).toContain(practice.question);
+      expect(prompt).not.toContain(practice.tool);
+      expect(prompt).not.toContain(practice.adopt);
+    },
+  );
+  it.each(examples)("can include an optional example for $part", (item) => {
+    const concise = makePrompt(false, [item.part]);
+    expect(concise).not.toContain(item.attempt);
+    const withExample = makePrompt(false, [item.part], undefined, "", true);
+    expect(withExample).toContain(item.attempt);
+    expect(withExample).toContain(item.check);
+    expect(withExample).toContain("Wait for approval");
+  });
+  it("starts from the first task even without a selected practice", () => {
+    const first = makePrompt(true, []);
+    expect(first).toContain("smallest working example");
+    expect(first).toContain("Wait for approval");
+    expect(makePrompt(true, parts, practices[0], "", true)).toBe(first);
+    expect(first).not.toMatch(/current tests|existing protections|regression/i);
+    expect(makePrompt(true, [], undefined, "Photo sorter")).toContain(
+      "Photo sorter",
+    );
+  });
 });
 it("keeps independent review and owner control distinct", () => {
   expect(stage(4, "Agent-reviewed").body).toContain("separate agent");
   expect(stage(5, "Human-supervised").body).toContain("authorizes");
   expect(stage(5, "Autonomous").body).toContain("reviewed SHA");
 });
-it.each(examples)("assesses $part without importing starter rules", (item) => {
-  const prompt = makePrompt(false, [item.part]);
-  expect(prompt).toContain(item.question);
-  expect(prompt).toContain("Recommend no change");
-  expect(prompt).toContain("Wait for approval");
-  expect(prompt).not.toMatch(
-    /https?:|agentic-starter|<issue>|docs\/engineering|seven-day cooldown|Excalidraw/,
-  );
-});
-it("keeps the assessment choices aligned with the practice library", () => {
-  expect(new Set(parts).size).toBe(13);
-  expect(parts[0]).toBe("Shared agent instructions");
-  expect(makePrompt(true, parts)).not.toContain(repository);
-});
-it.each(practices)(
-  "assesses $name without prescribing the site's tool",
-  (practice) => {
-    const prompt = makePrompt(false, ["Engineering essentials"], practice);
-    expect(prompt).toContain(practice.question);
-    expect(prompt).not.toContain(practice.tool);
-    expect(prompt).not.toContain(practice.adopt);
-  },
-);
 it("requires a human decision after agent review", () => {
   expect(stage(5, "Agent-reviewed").heading).toContain("human authorization");
   expect(stage(1, "Agent-reviewed")).toEqual(stage(1, "Human-supervised"));
@@ -157,20 +183,26 @@ A description.
 - **Check** Compare
   both results.
 
-[More](more.md)`.replaceAll("\n", "\r\n"),
+[More](../docs/testing.md#manual-testing)`.replaceAll("\n", "\r\n"),
   );
   expect(item).toMatchObject({
+    guidePath: "docs/testing.md#manual-testing",
+    linkLabel: "More",
     question: "What broke?",
     attempt: "Run the focused test.",
     skip: "Already covered.",
     check: "Compare both results.",
   });
 });
-it.each(examples)("can include an optional example for $part", (item) => {
-  const concise = makePrompt(false, [item.part]);
-  expect(concise).not.toContain(item.attempt);
-  const withExample = makePrompt(false, [item.part], undefined, "", true);
-  expect(withExample).toContain(item.attempt);
-  expect(withExample).toContain(item.check);
-  expect(withExample).toContain("Wait for approval");
+
+it("reads the four self-assessment steps independently of the heading", () => {
+  const steps = assessmentSteps(assessment);
+  expect(steps).toHaveLength(4);
+  expect(steps[0]).toContain("Pick a recent task");
+  expect(
+    assessmentSteps(
+      assessment.replace("## Assess without an agent", "## Self review"),
+    ),
+  ).toEqual(steps);
+  expect(assessmentSteps("No steps")).toEqual([]);
 });

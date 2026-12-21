@@ -1,6 +1,6 @@
-# One-time GitHub setup for people and agents
+# GitHub configuration for the playbook
 
-Use this guide only if you choose a GitHub practice. Pick the relevant
+Sections 1–5 describe how this repository uses GitHub. Pick the relevant
 section and keep stronger existing protections. Confirm the repository,
 default branch and required permissions before proposing a change.
 
@@ -28,7 +28,7 @@ Remote deletion leaves local branches and worktrees in place. Follow
 ## 2. Limit automation permissions
 
 Under **Settings → Actions → General**, enable Actions. If you restrict
-allowed actions, check the list against the workflows you keep.
+allowed actions, check which actions each job actually uses.
 
 | Workflow | Actions to allow |
 | --- | --- |
@@ -36,7 +36,7 @@ allowed actions, check the list against the workflows you keep.
 | Optional PR site build | Both above plus `actions/upload-artifact` |
 | Optional Pages deployment | `actions/checkout`, `actions/setup-node`, `actions/upload-pages-artifact` and `actions/deploy-pages` |
 
-If you remove the Node steps, omit `actions/setup-node` where unused.
+This site uses `actions/setup-node` for its TypeScript checks and builds.
 Keep action references pinned to the full commit SHAs in the workflows.
 
 Under **Workflow permissions**, select
@@ -68,8 +68,8 @@ manual checks in the first PR. Do not change visibility or enable paid features 
 
 ## 4. Protect the default branch
 
-Open the first real PR and let **PR checks** run successfully. Leave the PR
-open while configuring protection. If the check is missing, inspect the
+This repository runs **PR checks** on pull requests. Confirm that the
+intended check succeeds on a real PR before configuring protection. If the check is missing, inspect the
 Actions run and workflow permissions before making it mandatory.
 
 In **Settings → Rules → Rulesets**, choose **New ruleset → New branch
@@ -82,8 +82,9 @@ ruleset** or edit the existing default-branch ruleset.
 3. Enable **Require a pull request before merging**. Allow only **Squash**
    and require conversation resolution. Set approvals according to the
    [review policy](#choose-a-review-policy) below.
-4. Enable **Require status checks to pass**. Select `verify` from **GitHub Actions**
-   or the [job you chose](adoption.md#choose-ci-checks-for-your-project).
+4. Enable **Require status checks to pass**. This repository requires
+   `verify` from **GitHub Actions**. [Choose checks](adoption.md#choose-ci-checks-for-your-project)
+   that match the project.
    Require branches to be up to date before merging. Keep long-running tests
    local and add evidence to the PR.
 5. Save and confirm the ruleset is active on the default branch.
@@ -165,7 +166,9 @@ Confirm the site is suitable for public viewing before enabling it.
 2. Under **Settings → Secrets and variables → Actions → Variables**, set the
    repository variable `PAGES_ENABLED` to `true`.
 3. Run **Publish guide** on `main` once, or wait for the next push to `main`.
-   Check the deployment URL, illustrations and prompt builder. Each subsequent
+   Check the deployment URL, illustrations and prompt builder. Follow the
+   GitHub, library and practice links to confirm the repository, branch
+   and section are correct. Each subsequent
    merge rebuilds the site from that branch. PR artifacts never deploy.
 4. Remove the variable to stop future deployments. Unpublish the existing
    site separately in Pages settings if needed.
