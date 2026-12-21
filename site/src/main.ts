@@ -292,8 +292,9 @@ const tasks = list("tasks", [
   "Enable available dependency and secret alerts.",
   "Confirm that the first PR requires the verify job.",
 ]);
-const key =
-  "starter-checklist-v1:" + location.pathname.replace(/\/index\.html$/, "/");
+const pagePath = location.pathname.replace(/\/index\.html$/, "/");
+const checklistPrefix = "starter-checklist-v1:";
+const key = checklistPrefix + pagePath;
 function progress() {
   const state = tasks.map((input) => input.checked);
   el("progress").textContent =
@@ -305,7 +306,12 @@ function progress() {
   }
 }
 try {
-  const saved = JSON.parse(localStorage.getItem(key) ?? "[]");
+  // Carry over existing Pages visitors only if this path has no saved state.
+  let state = localStorage.getItem(key);
+  if (state === null && pagePath === "/agentic-engineering-playbook/") {
+    state = localStorage.getItem(checklistPrefix + "/agentic-starter-ts/");
+  }
+  const saved = JSON.parse(state ?? "[]");
   tasks.forEach((input, i) => (input.checked = saved?.[i] === true));
 } catch {
   /* Storage can be disabled. */

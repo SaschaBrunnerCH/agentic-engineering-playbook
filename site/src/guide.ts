@@ -3,7 +3,7 @@ export { default as environment } from "../../docs/diagrams/working-environment.
 import type { EngineeringPractice } from "./engineering";
 export const defaultBranch = "main";
 export const repository =
-  "https://github.com/SaschaBrunnerCH/agentic-starter-ts";
+  "https://github.com/SaschaBrunnerCH/agentic-engineering-playbook";
 export function publishedGuide(path: string) {
   return `${repository}/blob/${defaultBranch}/${path}`;
 }

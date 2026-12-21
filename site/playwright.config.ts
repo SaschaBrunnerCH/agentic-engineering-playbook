@@ -1,7 +1,8 @@
 import { defineConfig } from "@playwright/test";
 
 const port = Number(process.env.SITE_PORT ?? 4195);
-const baseURL = "http://127.0.0.1:" + port + "/starter/";
+const basePath = "/agentic-engineering-playbook/";
+const baseURL = "http://127.0.0.1:" + port + basePath;
 export default defineConfig({
   testDir: "./tests",
   testMatch: "*.spec.ts",
@@ -42,7 +43,7 @@ export default defineConfig({
   webServer: {
     cwd: "..",
     command:
-      "pnpm build && pnpm preview --base=/starter/ --strictPort --host 127.0.0.1 --port " +
+      `pnpm build && pnpm preview --base=${basePath} --strictPort --host 127.0.0.1 --port ` +
       port,
     url: baseURL,
     reuseExistingServer: false,
