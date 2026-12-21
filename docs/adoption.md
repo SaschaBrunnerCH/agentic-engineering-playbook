@@ -116,7 +116,7 @@ should block merging. Keep expensive experiments local or run them on demand.
       projects, add a short “Area → Guide” table to `AGENTS.md`.
 - [ ] When using agents, include the [scratch folder examples](workflow.md#scratch-files)
       and [worktree location](workflow.md#branch-and-worktree-names) in the
-      project's `AGENTS.md`. Check that an agent can place all four kinds of
+      project's `AGENTS.md`. Check that an agent can place each kind of
       scratch work and a task worktree using that file alone.
 - [ ] Review `git ls-files -- ':(glob)**/.local/**' ':(glob)**/.env' ':(glob)**/.env.*'` for tracked private files.
       Ignore rules cannot remove tracked content. For exposed secrets, notify

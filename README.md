@@ -5,6 +5,9 @@ A GitHub workflow for solo developers and teams of up to five.
 selected tasks to Codex, Claude Code or Copilot. Adopt one practice or the
 whole workflow in a new or existing project.
 
+**This starter focuses on working agreements and engineering practices.**
+Each adopting project writes its own scripts and automation as needed.
+
 ## How it works
 
 ![A developer or agent reads the issue, project rules and previous handoff, builds and tests in a worktree, and supplies evidence for review. Decisions, task history and session notes go to different places.](docs/diagrams/working-environment.svg)

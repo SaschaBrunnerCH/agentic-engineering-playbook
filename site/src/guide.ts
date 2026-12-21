@@ -69,7 +69,7 @@ const guidance: Record<string, string> = {
   "Shared agent instructions":
     "Organize shared rules in AGENTS.md under Always, Ask first and Never. Reference it from the optional Claude Code and Copilot instructions. Link to project commands in the README.",
   "Local scratch files (.local/)":
-    "Keep scratch work in the primary checkout’s ignored .local/ folder. Use the starter’s naming scheme and verify the ignore rule.",
+    "Keep scratch work in the primary checkout’s ignored .local/ folder. For new work, follow docs/workflow.md#scratch-files in the starter repository. Preserve existing paths and verify the ignore rule.",
   "Branch naming, worktrees and cleanup":
     "Use <issue>-<short-slug> for the branch and task folder in the sibling <repo>.worktrees/ directory. Isolate build output and server ports per worktree. Preserve unmerged work and remove clean task checkouts after merge.",
   "Epics and sub-issues":
