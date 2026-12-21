@@ -8,13 +8,12 @@ on:
         type: string
   pull_request_target:
     types: [closed]
-    branches: [main]
 
 permissions: {}
 
 concurrency:
   group: preview-${{ inputs.pr || github.event.number }}
-  cancel-in-progress: false
+  queue: max
 
 env:
   PR: ${{ inputs.pr || github.event.number }}
@@ -116,13 +115,19 @@ jobs:
                   path.parent.mkdir(parents=True, exist_ok=True)
                   path.write_bytes(base64.b64decode(content, validate=True))
       - name: Publish to the preview repository
+        id: publish
+        shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          state=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR")
           if [[ "$GITHUB_EVENT_NAME" == workflow_dispatch ]]; then
-            gh api "repos/$GITHUB_REPOSITORY/pulls/$PR" |
-              jq -e --arg sha "$SHA" '.state == "open" and .base.ref == "main" and .head.sha == $sha'
+            jq -e --arg sha "$SHA" '.state == "open" and .base.ref == "main" and .head.sha == $sha' <<< "$state"
+          elif [[ $(jq -er '.state' <<< "$state") != closed ]]; then
+            echo "Skipping stale cleanup for reopened PR #$PR"
+            exit 0
           fi
+          echo "current=true" >> "$GITHUB_OUTPUT"
           git add -A -- .
           git diff --cached --quiet && exit 0
           git config user.name 'github-actions[bot]'
@@ -133,11 +138,28 @@ jobs:
             git pull --rebase origin main
           done
           exit 1
-      - name: Link the revision on the PR
-        if: github.event_name == 'workflow_dispatch'
+      - name: Update the preview comment
+        if: steps.publish.outputs.current == 'true'
+        shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          url="https://${GITHUB_REPOSITORY_OWNER,,}.github.io/${TARGET#*/}/pr-$PR/$SHA/"
-          gh pr comment "$PR" --repo "$GITHUB_REPOSITORY" \
-            --body "[Open preview]($url) for $SHA. Pages may take a few minutes to publish. The next preview or PR closure retires this link."
+          marker='<!-- playbook-pr-preview -->'
+          comments="repos/$GITHUB_REPOSITORY/issues"
+          id=$(gh api --paginate "$comments/$PR/comments?per_page=100" |
+            jq -sr --arg marker "$marker" '
+              first(.[][] | select(.user.login == "github-actions[bot]" and
+                (.body | startswith($marker))) | .id) // empty')
+          if [[ "$GITHUB_EVENT_NAME" == workflow_dispatch ]]; then
+            url="https://${GITHUB_REPOSITORY_OWNER,,}.github.io/${TARGET#*/}/pr-$PR/$SHA/"
+            message="[Open preview]($url) for $SHA. Pages may take a few minutes to publish."
+          else
+            [[ -n "$id" ]] || exit 0
+            message="Preview retired after PR closure."
+          fi
+          body=$(printf '%s\n%s' "$marker" "$message")
+          if [[ -n "$id" ]]; then
+            gh api --silent -X PATCH "$comments/comments/$id" -f body="$body"
+          else
+            gh api --silent -X POST "$comments/$PR/comments" -f body="$body"
+          fi

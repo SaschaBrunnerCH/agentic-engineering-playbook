@@ -155,9 +155,12 @@ and can publish publicly.
 For example, for PR #23, open **Open preview** in the PR comment and
 compare the SHA with the PR head. Allow a few minutes for Pages to update.
 Try the prompt builder and check the illustrations. A push alone leaves
-the old preview in place. Request another run to replace it. Closing or
-merging the PR removes its directory from the published site. Earlier
-files remain in the preview repository’s Git history.
+the old preview in place. Request another run to replace it and update the
+same PR comment. Requests and cleanup runs queue per PR. Closing or merging
+the PR retires the link and removes its directory from the published site,
+even if the PR changed target branches. Retrying an old cleanup leaves a
+reopened PR’s preview alone. Earlier files remain in the preview
+repository’s Git history.
 
 ### Enable previews (owner)
 
