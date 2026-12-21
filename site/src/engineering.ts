@@ -1,6 +1,7 @@
 export const practices = [
   {
     name: "Reproducible installations",
+    guidePath: "docs/engineering.md#practices-and-tools",
     tool: "pnpm + lockfile",
     when: "Setup + CI",
     action: "pnpm install --frozen-lockfile",
@@ -11,6 +12,7 @@ export const practices = [
   },
   {
     name: "Static type checking",
+    guidePath: "docs/engineering.md#practices-and-tools",
     tool: "TypeScript strict mode",
     when: "Local + CI",
     action: "pnpm typecheck",
@@ -21,6 +23,7 @@ export const practices = [
   },
   {
     name: "Code quality and linting",
+    guidePath: "docs/engineering.md#practices-and-tools",
     tool: "Oxlint",
     when: "Local + CI",
     action: "pnpm lint",
@@ -31,6 +34,7 @@ export const practices = [
   },
   {
     name: "Consistent formatting",
+    guidePath: "docs/engineering.md#practices-and-tools",
     tool: "Prettier + EditorConfig",
     when: "Local + CI",
     action: "pnpm format:check",
@@ -41,6 +45,7 @@ export const practices = [
   },
   {
     name: "Unit and regression testing",
+    guidePath: "docs/testing.md#choose-checks-by-change",
     tool: "Vitest",
     when: "Local + CI",
     action: 'pnpm test -t "adoption prompt"',
@@ -51,6 +56,7 @@ export const practices = [
   },
   {
     name: "Browser testing",
+    guidePath: "docs/testing.md#choose-browser-and-device-coverage",
     tool: "Playwright",
     when: "Local",
     action: "pnpm test:browser",
@@ -61,6 +67,7 @@ export const practices = [
   },
   {
     name: "Documentation validation",
+    guidePath: "docs/documentation.md#check-your-changes",
     tool: "Python checker",
     when: "Local + CI",
     action: "python3 scripts/check-docs.py",
@@ -71,6 +78,7 @@ export const practices = [
   },
   {
     name: "Continuous integration",
+    guidePath: "docs/adoption.md#choose-ci-checks-for-your-project",
     tool: "GitHub Actions",
     when: "PRs + merge groups",
     action: ".github/workflows/check.yml",
@@ -81,6 +89,7 @@ export const practices = [
   },
   {
     name: "Dependency maintenance",
+    guidePath: "docs/engineering.md#before-adding-a-dependency",
     tool: "Dependabot",
     when: "Weekly",
     action: ".github/dependabot.yml",
@@ -91,6 +100,7 @@ export const practices = [
   },
   {
     name: "Secret protection",
+    guidePath: "docs/github-setup.md#3-enable-security-features",
     tool: "GitHub secret scanning",
     when: "Push",
     action: "Settings → Advanced Security",

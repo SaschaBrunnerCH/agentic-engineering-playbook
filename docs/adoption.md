@@ -15,12 +15,18 @@ twice? If nothing comes to mind, keep working until you have an example.
 Use this prompt in the project you want to improve. Add a specific incident
 if you have one. Without an agent, use the same questions in a short review.
 
-> Inspect this project without changing files or settings. Read the local
-> working agreements and identify how we build, test and review changes.
-> Find one recurring problem supported by evidence. Ask if the evidence is
-> unclear. Compare our current approach with the smallest useful change.
-> Explain what it costs, when to skip it and how to verify it. Show a proposed
-> diff and wait for my decision. Recommend no change if the current setup works.
+> Review this project using the Agentic Engineering Playbook at
+> https://github.com/SaschaBrunnerCH/agentic-starter-ts. Read its
+> practices/README.md and follow the guide for a problem you can substantiate.
+> Inspect our working agreements, checks and a recent change. Ask if evidence
+> is unclear. Compare our approach with the relevant section and cite it.
+> Explain what to keep, what to adapt, the cost and when to skip it.
+> Recommend at most one change and show how to verify it on the next task.
+> Recommend no change if our approach works. Treat the playbook as a reference.
+> Preserve local rules and wait for my approval before making changes.
+
+For example, if a build passes locally but fails in CI, the agent should
+compare the two environments before suggesting a workflow change.
 
 ## Try one change
 

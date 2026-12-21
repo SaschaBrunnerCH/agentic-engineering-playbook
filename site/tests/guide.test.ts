@@ -12,6 +12,8 @@ import {
   practices as workflowPractices,
   makePrompt,
   repository,
+  publishedGuide,
+  promptSources,
   stage,
 } from "../src/guide";
 
@@ -22,21 +24,21 @@ describe("adoption prompt", () => {
     const scratch = "Local scratch files (.local/)";
     expect(parts.at(-1)).toBe(scratch);
     expect(examples.at(-1)?.part).toBe(scratch);
-    const text = makePrompt(false, [scratch]);
-    expect(text).not.toContain(repository);
+    const text = makePrompt("practice", [scratch]);
+    expect(text).toContain(publishedGuide("docs/workflow.md#scratch-files"));
     expect(text).toContain(".local/");
     expect(text).not.toContain("worktrees");
     expect(text).toContain("Preserve");
   });
   it("keeps a single engineering practice in scope when all other practices are selected", () => {
-    const prompt = makePrompt(false, parts, practices[0]);
+    const prompt = makePrompt("practice", parts, practices[0]);
     expect(prompt).toContain(practices[0].name);
     expect(prompt).not.toContain(
       examples.find((item) => item.part === essentials)!.question,
     );
   });
   it("preserves team approval when adopting only the merge policy", () => {
-    const prompt = makePrompt(false, ["Review and merge policy"]);
+    const prompt = makePrompt("practice", ["Review and merge policy"]);
     expect(prompt).toContain("two or more people");
     expect(prompt).toContain(
       "independent human approval of the final revision",
@@ -45,7 +47,7 @@ describe("adoption prompt", () => {
     expect(prompt).toContain("weakened tests");
   });
   it("preserves owner skips and targeted retries in the testing prompt", () => {
-    const prompt = makePrompt(false, ["Testing and PR evidence"]);
+    const prompt = makePrompt("practice", ["Testing and PR evidence"]);
     expect(prompt).toContain("skip long tests");
     expect(prompt).toContain("only failed or affected cases");
     expect(prompt).toContain("required human acceptance");
@@ -56,63 +58,110 @@ describe("adoption prompt", () => {
     const card = workflowPractices.find(
       ([, title]) => title === "Hand off unfinished work",
     );
-    const prompt = makePrompt(false, ["Knowledge and session handoff"]);
+    const prompt = makePrompt("practice", ["Knowledge and session handoff"]);
     for (const text of [card?.[4], prompt]) {
       expect(text).toContain("checks run");
       expect(text).toContain("blockers");
     }
   });
   it("supports complete and empty selections", () => {
-    expect(makePrompt(false, parts)).toContain("Recommend at most one change");
+    expect(makePrompt("practice", parts)).toContain(
+      "Recommend at most one change",
+    );
     expect(examples.length).toBeGreaterThan(0);
     for (const item of examples) {
       expect(parts).toContain(item.part);
       for (const field of Object.values(item)) expect(field).toBeTruthy();
-      expect(makePrompt(false, [item.part])).toContain(item.skip);
+      expect(makePrompt("practice", [item.part])).toContain(item.skip);
     }
-    expect(makePrompt(false, [])).toBe("");
+    expect(makePrompt("practice", [])).toBe("");
   });
   it.each(examples)(
     "assesses $part without importing starter rules",
     (item) => {
-      const prompt = makePrompt(false, [item.part]);
+      const prompt = makePrompt("practice", [item.part]);
+      expect(prompt).toContain(publishedGuide(item.guidePath));
       expect(prompt).toContain(item.question);
       expect(prompt).toContain("Recommend no change");
       expect(prompt).toContain("Wait for approval");
-      expect(prompt).not.toMatch(
-        /https?:|agentic-starter|<issue>|docs\/engineering|seven-day cooldown|Excalidraw/,
-      );
+      expect(prompt).not.toMatch(/<issue>|seven-day cooldown|Excalidraw/);
     },
   );
   it("keeps the assessment choices aligned with the practice library", () => {
     expect(new Set(parts).size).toBe(13);
     expect(parts[0]).toBe("Shared agent instructions");
-    expect(makePrompt(true, parts)).not.toContain(repository);
+    expect(makePrompt("new", parts)).toContain(repository);
   });
   it.each(practices)(
     "assesses $name without prescribing the site's tool",
     (practice) => {
-      const prompt = makePrompt(false, ["Engineering essentials"], practice);
+      const prompt = makePrompt(
+        "practice",
+        ["Engineering essentials"],
+        practice,
+      );
+      expect(prompt).toContain(publishedGuide(practice.guidePath));
       expect(prompt).toContain(practice.question);
       expect(prompt).not.toContain(practice.tool);
       expect(prompt).not.toContain(practice.adopt);
     },
   );
   it.each(examples)("can include an optional example for $part", (item) => {
-    const concise = makePrompt(false, [item.part]);
+    const concise = makePrompt("practice", [item.part]);
     expect(concise).not.toContain(item.attempt);
-    const withExample = makePrompt(false, [item.part], undefined, "", true);
+    const withExample = makePrompt(
+      "practice",
+      [item.part],
+      undefined,
+      "",
+      true,
+    );
     expect(withExample).toContain(item.attempt);
     expect(withExample).toContain(item.check);
     expect(withExample).toContain("Wait for approval");
   });
+  it("reviews an existing project without assuming a practice", () => {
+    const prompt = makePrompt("existing", [], undefined, "Photo sorter");
+    expect(prompt).toContain("Photo sorter");
+    expect(prompt).toContain(publishedGuide("docs/adoption.md"));
+    expect(prompt).toContain(publishedGuide("practices/README.md"));
+    expect(prompt).toContain("local evidence");
+    expect(prompt).toContain("Recommend no change");
+    expect(prompt).toContain("Wait for approval");
+    expect(assessment).toContain(repository);
+  });
+  it("uses the playbook to decide what can wait", () => {
+    const prompt = makePrompt("new", []);
+    expect(prompt).toContain(
+      publishedGuide("docs/autonomy.md#choose-per-task"),
+    );
+    expect(prompt).toContain("Adopt now, Consider later or Skip");
+    expect(prompt).toContain("trigger");
+  });
+  it("links only once to shared sources", () => {
+    const urls = promptSources("practice", parts);
+    expect(new Set(urls).size).toEqual(urls.length);
+    const prompt = makePrompt("practice", parts);
+    for (const url of urls)
+      expect(prompt.split("\n").filter((line) => line === url)).toHaveLength(1);
+  });
+  it.each(practices)("links $name to a section in the playbook", (practice) => {
+    const [file, anchor] = practice.guidePath.split("#");
+    const headings = readFileSync(file, "utf8")
+      .split("\n")
+      .filter((line) => line.startsWith("## "))
+      .map((line) =>
+        line.slice(3).toLowerCase().replaceAll(".", "").replaceAll(" ", "-"),
+      );
+    expect(headings).toContain(anchor);
+  });
   it("starts from the first task even without a selected practice", () => {
-    const first = makePrompt(true, []);
+    const first = makePrompt("new", []);
     expect(first).toContain("smallest working example");
     expect(first).toContain("Wait for approval");
-    expect(makePrompt(true, parts, practices[0], "", true)).toBe(first);
+    expect(makePrompt("new", parts, practices[0], "", true)).toBe(first);
     expect(first).not.toMatch(/current tests|existing protections|regression/i);
-    expect(makePrompt(true, [], undefined, "Photo sorter")).toContain(
+    expect(makePrompt("new", [], undefined, "Photo sorter")).toContain(
       "Photo sorter",
     );
   });

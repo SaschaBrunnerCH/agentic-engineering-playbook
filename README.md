@@ -44,9 +44,20 @@ ideas as needed. The site, scripts, dependencies and GitHub workflows stay here.
 Use Node from `.node-version` and pnpm from `package.json`. Run
 `pnpm install --frozen-lockfile` and `pnpm dev`. Open the printed local URL,
 choose “Two changes collide” and build a prompt to assess worktrees.
-For a new project, open **Assessment → New project**. The prompt asks
-what should work first and how to recognize success. Switch back to
-**Existing project** to resume your practice selection.
+
+In **Assessment**, choose how you want the agent to use the playbook.
+
+| Goal | What to expect |
+| --- | --- |
+| New project | Plan a working example and decide which practices to adopt, defer or skip. |
+| Existing project | Compare a real task with the library. Identify one improvement or explain why none is needed. |
+| Specific practices | Focus on the selected problems and link directly to the relevant guides. |
+
+Each prompt includes published GitHub links. The agent should cite what it
+uses and wait for approval before making changes. Your selections stay in
+the browser until you share the prompt. Review any project context before
+pasting it into another tool.
+
 The guide reads its examples from [the practice library](practices/README.md).
 
 ## Project commands
