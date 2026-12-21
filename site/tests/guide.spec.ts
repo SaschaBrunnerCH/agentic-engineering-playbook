@@ -68,6 +68,7 @@ test("explore the workflow, select one practice and save setup progress", async 
   await expect(page.locator("#example")).toContainText("feedback loop");
   await button("Restart").click();
   await expect(page.locator("#count")).toHaveText("Step 1 of 8");
+  await page.getByRole("button", { name: "Specific practices" }).click();
   await expect(page.getByLabel("Assess all practices")).not.toBeChecked();
   await expect(button("Copy prompt")).toBeDisabled();
   await page.getByLabel("Local scratch files").check();
@@ -280,6 +281,7 @@ test("prompt generation stays local after the guide loads", async ({
     requests.push(route.request().resourceType());
     return route.abort();
   });
+  await page.getByRole("button", { name: "Specific practices" }).click();
   await expect(page.getByLabel("Assess all practices")).not.toBeChecked();
   await page.getByLabel("Knowledge and session handoff").check();
   const prompt = page.getByLabel("Agent prompt");
@@ -298,6 +300,10 @@ test("prompt generation stays local after the guide loads", async ({
   );
   await expect(page.locator("#practice-options")).toBeHidden();
   await page.getByRole("button", { name: "Existing project" }).click();
+  await expect(prompt).toHaveValue(
+    /Synthetic photo sorter.*docs\/adoption.md/s,
+  );
+  await page.getByRole("button", { name: "Specific practices" }).click();
   await expect(prompt).toHaveValue(before);
   expect(requests).toEqual([]);
 });
@@ -397,7 +403,12 @@ test("each problem leads to its own assessment question", async ({ page }) => {
     await expect(choices.nth(i).locator("input")).toBeChecked();
     const prompt = await page.locator("#prompt").inputValue();
     expect(prompt).toContain(question);
-    expect(prompt).not.toContain("agentic-starter-ts");
+    const source = await page.locator("#practice-guide").getAttribute("href");
+    expect(prompt).toContain(source);
+    await expect(page.locator("#sources a")).toHaveAttribute("href", source!);
+    await expect(page.locator("#sources a")).toHaveText(
+      await page.locator("#practice-guide").innerText(),
+    );
   }
 });
 
@@ -433,7 +444,7 @@ test("new project works without prior selections", async ({ page }) => {
   await expect(page.locator("#prompt")).toHaveValue(/smallest working example/);
   await page.locator("#assess").click();
   await expect(
-    page.getByRole("button", { name: "Existing project" }),
+    page.getByRole("button", { name: "Specific practices" }),
   ).toHaveAttribute("aria-pressed", "true");
   await expect(page.locator("#prompt")).toHaveValue(
     /Shared agent instructions/,

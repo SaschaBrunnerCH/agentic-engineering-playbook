@@ -23,6 +23,21 @@ scannable. Link detailed guides from the step where someone needs them.
 - **Operations** — If deployed, document the trigger, destination, verification
   and [recovery procedure](github-setup.md#deployment-and-recovery).
 
+## Shared agent instructions
+
+When agents repeatedly guess a command, first check that the README gives
+a working command and its expected result. Keep that command in one place.
+If agents still miss it, add a short pointer to the project's existing
+instructions. For example, in `AGENTS.md` you could write the following.
+
+> Before handing back code changes, run the fast checks under Project commands
+> in README.md. Report what ran, what failed and what you skipped.
+
+Start a fresh session and ask which checks apply to a small fix. Compare the
+answer with the README. If the agent already finds the right checks, skip
+the extra instruction. Keep project permissions intact and never copy
+another repository's approval rules into your own by default.
+
 ## Where knowledge belongs
 
 Write for the next person or agent picking up the work. Use the smallest

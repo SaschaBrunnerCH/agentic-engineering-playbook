@@ -57,7 +57,7 @@ Under **Settings → Advanced Security**, enable the following where available.
 - Dependency graph, Dependabot alerts and Dependabot security updates.
   Review security update PRs through the normal workflow.
 - The playbook’s `.github/dependabot.yml` groups routine Actions updates and
-  [sets a seven-day cooldown](engineering.md#before-adding-a-dependency).
+  [sets a seven-day cooldown](engineering.md#dependency-maintenance).
   Review changes and keep actions pinned to full commit SHAs.
 - Secret scanning and push protection to detect leaks and block supported
   secrets before they reach the repository.

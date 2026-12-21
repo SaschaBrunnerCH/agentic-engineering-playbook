@@ -122,48 +122,104 @@ export function parsePractices(markdown: string) {
 export const examples = parsePractices(library);
 export const parts = examples.map((item) => item.part);
 
+export const promptModes = ["new", "existing", "practice"] as const;
+type PromptMode = (typeof promptModes)[number];
+
+const libraryUrl = publishedGuide("practices/README.md");
+export function promptSources(
+  mode: PromptMode,
+  selected: string[],
+  practice?: EngineeringPractice,
+) {
+  if (mode === "new")
+    return [
+      repository,
+      libraryUrl,
+      publishedGuide("docs/documentation.md#shared-agent-instructions"),
+      publishedGuide("docs/autonomy.md#choose-per-task"),
+    ];
+  if (mode === "existing")
+    return [publishedGuide("docs/adoption.md"), libraryUrl];
+  const paths = examples
+    .filter((item) => selected.includes(item.part))
+    .map((item) =>
+      item.part === essentials && practice
+        ? practice.guidePath
+        : item.guidePath,
+    );
+  return [...new Set(paths)].map(publishedGuide);
+}
+const boundaries = [
+  "Use the playbook for ideas. Its tools and rules are examples. Preserve this project's rules and permissions. If you cannot read a source, say which one and ask for the relevant excerpt.",
+  "Wait for approval before editing files, installing tools or dependencies, or changing settings. Apply only agreed changes locally, verify them and show the diff. Do not copy playbook files or rules wholesale or publish anything.",
+];
+
 export function makePrompt(
-  isNew: boolean,
+  mode: PromptMode,
   selected: string[],
   practice?: EngineeringPractice,
   context = "",
   includeExamples = false,
 ) {
-  const projectContext = context.trim()
-    ? [`Project context: ${context.trim()}`]
-    : [];
-  if (isNew)
+  const sources = promptSources(mode, selected, practice);
+  const details = context.trim() ? [`Project context: ${context.trim()}`] : [];
+  if (mode === "new")
     return [
-      "Help me start a new project without making changes.",
-      ...projectContext,
-      "Ask what should work first and which tools I prefer. Suggest the smallest working example, the command to run it and the result I should see.",
-      "After I approve and try it, record the command that worked. Defer extra process until a recurring problem appears. Wait for approval before editing files, installing tools or changing settings.",
-    ].join("\n");
-  if (!selected.length) return "";
-  const scope = examples
-    .filter((item) => selected.includes(item.part))
-    .map((item) => {
-      if (item.part === essentials && practice)
-        return `- ${practice.name} — ${practice.question}`;
-      const question = `- ${item.part} — ${item.question} Reason to skip: ${item.skip}`;
-      return includeExamples
-        ? `${question}\n  Optional example for discussion only: ${item.attempt}\n  Suggested verification after approval: ${item.check}`
-        : question;
-    });
+      "Help me start a new project using the Agentic Engineering Playbook.",
+      ...details,
+      "First ask only what is missing. What should work first? Who will build and maintain it? What stack, lifespan, deployment risks and role for coding agents do I have in mind?",
+      [
+        "Read the README, practice library, shared instructions and delivery modes below. Follow relevant links for details.",
+        ...sources,
+      ].join("\n"),
+      "Propose the smallest working example, its run command and the result I should see. Explain who writes, checks and approves changes. Keep authority with me unless I explicitly delegate it.",
+      "Consider shared instructions, planning, work isolation, testing, CI, documentation, handoffs and recovery. Group relevant practices under Adopt now, Consider later or Skip. For each, cite the playbook section and explain the benefit and cost. Give a concrete trigger for each deferred practice.",
+      "Show the minimal file tree and working agreements you propose. Explain how to verify the first milestone. It is fine to start with just a runnable example and a documented command.",
+      ...boundaries,
+    ].join("\n\n");
+
+  if (mode === "existing")
+    return [
+      "Review this existing project using the Agentic Engineering Playbook.",
+      ...details,
+      "Read our working agreements, README, checks and a recent change. Describe what already works. Ask where work repeats or stalls if the evidence is unclear.",
+      [
+        "Use the assessment guide and practice library below. Follow the links for problems you can substantiate.",
+        ...sources,
+      ].join("\n"),
+      "Compare our current approach with the relevant practices. Cite the local evidence and the playbook section for each recommendation. Explain which existing tools to keep, what to defer and what would justify revisiting it.",
+      "Recommend at most one change to try first. Explain the benefit, ongoing cost, when to skip it and how to measure the result on the next task. Show a proposed diff if warranted. Recommend no change if our current approach works.",
+      ...boundaries,
+    ].join("\n\n");
+
+  const topics = examples.filter((item) => selected.includes(item.part));
+  if (!topics.length) return "";
+  const questions = topics.map((item) => {
+    if (item.part === essentials && practice) {
+      return `- ${practice.name} — ${practice.question}`;
+    }
+    const question = `- ${item.part} — ${item.question} Reason to skip: ${item.skip}`;
+    return includeExamples
+      ? `${question}\n  Optional example: ${item.attempt}\n  Verification after approval: ${item.check}`
+      : question;
+  });
   return [
-    "Assess this existing project without making changes. Use the project's own conventions and tools. Preserve all existing protections and permissions.",
-    ...projectContext,
-    "Inspect project rules and recent work for evidence. Ask if the evidence is unclear.",
-    "Investigate only the following questions.",
-    ...scope,
+    "Assess only the topics below in this project.",
+    ...details,
+    [
+      "Read the relevant sections of the Agentic Engineering Playbook:",
+      ...sources,
+    ].join("\n"),
+    questions.join("\n"),
     ...(selected.includes("Testing and PR evidence")
       ? [
-          "Honor any “skip long tests” instruction and required human acceptance. Where permitted, consider rerunning only failed or affected cases. Never report zero tests as a pass.",
+          "Honor any “skip long tests” instruction and required human acceptance. When appropriate, rerun only failed or affected cases. Never report zero tests as a pass.",
         ]
       : []),
-    "Recommend at most one change. Explain the evidence, benefit, cost and when to skip it. Recommend no change if the current approach works.",
-    "If a change is warranted, show the smallest proposed diff and how to verify it. Wait for approval before editing files, installing tools or changing settings.",
-  ].join("\n");
+    "Compare the guidance with our actual workflow. Cite the relevant section, show local evidence and explain what to keep or adapt. Ask if evidence is missing.",
+    "Recommend at most one change. Explain its benefit, cost and when to skip it. If warranted, show the smallest proposed diff and a concrete check. Recommend no change if the problem is already solved.",
+    ...boundaries,
+  ].join("\n\n");
 }
 export const worktreeLayout = `~/dev/
 ├─ repo-xxxxx/

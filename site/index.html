@@ -327,11 +327,12 @@
         </button>
       </section>
       <section class="wrap" id="adopt">
-        <h2><span>05</span>Assess your project</h2>
+        <h2><span>05</span>Build a playbook prompt</h2>
         <p class="intro">
-          Choose a question to assess locally or
-          <a href="#assessment-guide">read the guide without an agent</a>. Your
-          selections stay in this browser.
+          Choose how to use the playbook or
+          <a href="#assessment-guide">read the guide without an agent</a>. The
+          prompt is built here. Copying it includes your context and links to
+          the published guides.
         </p>
         <label class="context"
           >Project context (optional)
@@ -346,15 +347,30 @@
               class="switch"
               id="target"
               role="group"
-              aria-label="Project type"
+              aria-label="Prompt purpose"
             >
-              <button aria-pressed="true">Existing project</button
-              ><button aria-pressed="false">New project</button>
+              <button aria-pressed="true">New project</button>
+              <button aria-pressed="false">Existing project</button>
+              <button aria-pressed="false">Specific practices</button>
             </div>
-            <p hidden id="first-run">
-              Start with one working example. You can return to your practice
-              choices under Existing project.
-            </p>
+            <div id="intent">
+              <p id="new-plan">
+                Plan a first working example. Decide who does what and which
+                practices to adopt, defer or skip.
+              </p>
+              <p id="existing-plan" hidden>
+                Review a recent change against the playbook. Keep what works and
+                identify one improvement worth trying.
+              </p>
+              <p id="practice-plan" hidden>
+                Choose the problems to investigate. The prompt links directly to
+                their guides.
+              </p>
+            </div>
+            <div id="reading">
+              <strong>Playbook references</strong>
+              <ul id="sources"></ul>
+            </div>
             <fieldset id="practice-options">
               <legend>Practices</legend>
               <details open id="scope">

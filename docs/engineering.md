@@ -22,13 +22,51 @@ unused variables and runs in CI, keep it and document its command.
 | Dependency maintenance | Dependabot proposes updates for pinned Actions and site dependencies. Review lockfile changes and test each PR. | Weekly via `.github/dependabot.yml` |
 | Secret protection | Enable GitHub secret scanning and push protection where available. Inspect diffs and sanitize evidence before sharing. | Configure once during [GitHub setup](github-setup.md). Push protection checks supported secrets on push. |
 
+## Reproducible installations
+
+Compare the runtime, package manager, lockfile and install command used locally
+and in CI at the same revision. If CI resolves a different dependency, identify
+which input changed. With approval, repeat the install in a clean checkout
+and verify the same checks pass without rewriting the lockfile. Keep an
+existing reproducible setup.
+
+## Static type checking
+
+Start with a real mismatch, such as a caller passing an optional value to a
+function that expects a string. Check whether the current compiler covers
+both files. Try the smallest change that catches the mismatch and confirm
+valid callers still pass. For errors in external input, check whether runtime
+validation would catch the problem earlier.
+
+## Code quality and linting
+
+Pick a recurring review comment, such as an unused import. Check whether an
+existing rule already covers it and whether the affected file is included.
+Try the rule on a small example and a valid case. Skip a new rule when it
+duplicates another check or creates more false alarms than useful findings.
+
+## Consistent formatting
+
+Inspect a recent diff for unrelated changes in indentation or line endings.
+Compare editor settings with the project's formatter. Check a representative
+file twice and confirm the second run leaves it unchanged. Keep formatting
+changes separate from behavior changes and avoid a repository-wide rewrite
+when a shared editor setting fixes the problem.
+
 ## Before adding a dependency
 
 Check whether existing tools solve the problem. Explain the benefit, maintenance
 activity, license compatibility and any new install scripts. Get approval before
 adding it. Review the lockfile change and test the affected behavior.
 
-Dependabot checks weekly. Routine npm and GitHub Actions releases have a
+## Dependency maintenance
+
+Review a recent update that stalled or broke a build. Check the release notes,
+lockfile diff and affected tests. If unrelated upgrades obscure the cause,
+try reviewing risky updates separately. Keep an existing process that delivers
+timely, reviewable updates. Do not delay security fixes behind routine batches.
+
+In this repository, Dependabot checks weekly. Routine npm and GitHub Actions releases have a
 seven-day cooldown. Actions updates share a PR, as do npm minor and patch
 updates. Security updates remain outside the cooldown.
 

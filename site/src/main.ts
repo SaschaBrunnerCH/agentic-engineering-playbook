@@ -31,6 +31,8 @@ import {
   practices,
   parts,
   makePrompt,
+  promptModes,
+  promptSources,
   stages,
   modes,
   guides,
@@ -158,7 +160,15 @@ function list(id: string, labels: string[]) {
     .join("");
   return [...el(id).querySelectorAll("input")];
 }
-let isNew = false;
+let purpose: (typeof promptModes)[number] = "new";
+const sourceLabels = new Map<string, string>([
+  [repository, "Playbook README"],
+  [publishedGuide("practices/README.md"), "Practice library"],
+  [publishedGuide("docs/adoption.md"), "Project assessment"],
+  ...examples.map(
+    (item) => [publishedGuide(item.guidePath), item.linkLabel] as const,
+  ),
+]);
 const choices = list("choices", parts);
 const context = el("context") as HTMLInputElement;
 const scope = el("scope") as HTMLDetailsElement;
@@ -180,14 +190,33 @@ function update() {
   const hasExamples = selected.some(
     (part) => part !== essentials || !picker.value,
   );
-  el("practice-options").hidden = isNew;
-  el("first-run").hidden = !isNew;
-  el("example-option").hidden = isNew || !hasExamples;
+  const focused = purpose === "practice";
+  el("practice-options").hidden = !focused;
+  for (const mode of promptModes) el(mode + "-plan").hidden = purpose !== mode;
+  el("example-option").hidden = !focused || !hasExamples;
   if (!hasExamples) includeExamples.checked = false;
+  const practice = engineering.find(({ name }) => name === picker.value);
+  const links = promptSources(purpose, selected, practice);
+  el("reading").hidden = !links.length;
+  el("sources").replaceChildren(
+    ...links.map((url) => {
+      const li = document.createElement("li");
+      const a = document.createElement("a");
+      a.href = url;
+      a.target = "_blank";
+      a.rel = "noopener";
+      a.textContent =
+        focused && practice && url === publishedGuide(practice.guidePath)
+          ? practice.name
+          : (sourceLabels.get(url) ?? url);
+      li.append(a);
+      return li;
+    }),
+  );
   prompt.value = makePrompt(
-    isNew,
+    purpose,
     selected,
-    engineering.find(({ name }) => name === picker.value),
+    practice,
     context.value,
     includeExamples.checked,
   );
@@ -204,8 +233,8 @@ toggleAll();
 all.onchange = toggleAll;
 picker.onchange = update;
 function focusPractice(part: string) {
-  isNew = false;
-  select("target", 0);
+  purpose = "practice";
+  select("target", promptModes.indexOf(purpose));
   picker.value = "";
   choices.forEach((choice, i) => (choice.checked = parts[i] === part));
   update();
@@ -244,7 +273,7 @@ el("tools-only").onclick = () => {
 };
 el("choices").onchange = update;
 group("target", (i) => {
-  isNew = !!i;
+  purpose = promptModes[i];
   update();
 });
 copy.onclick = async () => {
