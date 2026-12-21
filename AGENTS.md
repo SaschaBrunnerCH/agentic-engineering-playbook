@@ -48,8 +48,18 @@ Project roles do not establish repository ownership or publication rights.
 - Before editing, read the [workflow](docs/workflow.md). Use one issue,
   local branch and isolated worktree per task. Use the same
   [issue number and slug](docs/workflow.md#branch-and-worktree-names) for
-  the branch and folder in `<repo>.worktrees/`. Coordinate with other agents
-  and keep scratch files in the primary checkout's ignored `.local/`.
+  the branch and worktree folder, for example `55-fix-login` under
+  `<repo>.worktrees/` beside the primary checkout. Coordinate with other agents.
+- Before writing [scratch files](docs/workflow.md#scratch-files), create or
+  reuse a folder in the primary checkout's ignored `.local/`. Keep loose files
+  out of its root and worktrees outside `.local/`. Use lowercase hyphenated
+  slugs, pad GitHub numbers to at least five digits and keep paths stable
+  after title changes.
+  - Issue — `gh-00055-issue-fix-login/`
+  - PR review — `gh-00057-pr-fix-login/`
+  - One-off — `20261018-1430_browser-check/` (UTC)
+  - Ongoing topic — `topics/browser-testing/`. Group work by subject or dated
+    activity. Link to evidence in its issue folder instead of copying it.
 - Follow the [project commands](README.md#project-commands) and
   [testing guide](docs/testing.md). Keep CI fast. Honor “skip long tests”
   in every mode. Otherwise run slow tests locally and rerun only failed

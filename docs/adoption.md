@@ -81,6 +81,10 @@ Adapt the workflow examples in `site/src/engineering.ts` to your CI.
       only that file. Keep `CLAUDE.md` for Claude Code and
       `.github/copilot-instructions.md` for Copilot only if used. In larger
       projects, add a short “Area → Guide” table to `AGENTS.md`.
+- [ ] When using agents, include the [scratch folder examples](workflow.md#scratch-files)
+      and [worktree location](workflow.md#branch-and-worktree-names) in the
+      project's `AGENTS.md`. Check that an agent can place all four kinds of
+      scratch work and a task worktree using that file alone.
 - [ ] Review `git ls-files -- ':(glob)**/.local/**' ':(glob)**/.env' ':(glob)**/.env.*'` for tracked private files.
       Ignore rules cannot remove tracked content. For exposed secrets, notify
       the owner privately and arrange revocation or rotation.

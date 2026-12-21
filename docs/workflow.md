@@ -151,11 +151,17 @@ summary in the issue or PR when authorized.
 Keep drafts, notes, logs, screenshots and evidence in the **primary checkout's**
 ignored `.local/` so they survive worktree cleanup. Verify with
 `git check-ignore .local/probe`. Use lowercase hyphenated title slugs and
-at least five digits for GitHub numbers. Keep paths stable after renames.
+at least five digits for GitHub numbers. Create or reuse a folder before
+writing files. Keep paths stable when titles change.
 
 - `.local/gh-00055-issue-fix-login/` for task work
 - `.local/gh-00057-pr-fix-login/` for PR-specific review
 - `.local/20261018-1430_browser-check/` for one-offs, using UTC
+- `.local/topics/browser-testing/` for recurring work across issues
+
+Within a topic, group notes by subject or dated activity, for example
+`topics/browser-testing/webgpu/20261018-1430_baseline/`. Keep issue-specific
+evidence in its issue folder and link to it from the topic notes.
 
 Edit source files and regenerate derived files with the documented command.
 Keep disposable builds ignored. Record lasting findings and the reasons for
