@@ -15,7 +15,8 @@ Only autonomous mode may select the next issue.
 Project roles do not establish repository ownership or publication rights.
 
 **Only when maintaining this starter** — Document working agreements and
-engineering practices. Leave project-specific tooling to adopting projects.
+engineering practices. Leave project-specific scripts and automation to
+adopting projects.
 
 ## Boundaries
 

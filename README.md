@@ -3,8 +3,10 @@
 A GitHub workflow for solo developers and teams of up to five.
 [Start without agents](docs/adoption.md#start-without-agents) or delegate
 selected tasks to Codex, Claude Code or Copilot. Adopt one practice or the
-whole workflow in a new or existing project. Each project chooses how to
-implement the practices with its own tools.
+whole workflow in a new or existing project.
+
+**This starter focuses on working agreements and engineering practices.**
+Each adopting project writes its own scripts and automation as needed.
 
 ## How it works
 
