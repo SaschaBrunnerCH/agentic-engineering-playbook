@@ -23,7 +23,9 @@ if you have one. Without an agent, use the same questions in a short review.
 > Explain what to keep, what to adapt, the cost and when to skip it.
 > Recommend at most one change and show how to verify it on the next task.
 > Recommend no change if our approach works. Treat the playbook as a reference.
-> Preserve local rules and wait for my approval before making changes.
+> Preserve local rules and permissions. Wait for approval before editing files,
+> installing tools or dependencies, or changing settings. Apply only approved
+> changes locally and show the verified diff. Do not publish anything.
 
 For example, if a build passes locally but fails in CI, the agent should
 compare the two environments before suggesting a workflow change.

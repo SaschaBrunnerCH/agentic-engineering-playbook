@@ -1,7 +1,7 @@
 export const practices = [
   {
     name: "Reproducible installations",
-    guidePath: "docs/engineering.md#practices-and-tools",
+    guidePath: "docs/engineering.md#reproducible-installations",
     tool: "pnpm + lockfile",
     when: "Setup + CI",
     action: "pnpm install --frozen-lockfile",
@@ -12,7 +12,7 @@ export const practices = [
   },
   {
     name: "Static type checking",
-    guidePath: "docs/engineering.md#practices-and-tools",
+    guidePath: "docs/engineering.md#static-type-checking",
     tool: "TypeScript strict mode",
     when: "Local + CI",
     action: "pnpm typecheck",
@@ -23,7 +23,7 @@ export const practices = [
   },
   {
     name: "Code quality and linting",
-    guidePath: "docs/engineering.md#practices-and-tools",
+    guidePath: "docs/engineering.md#code-quality-and-linting",
     tool: "Oxlint",
     when: "Local + CI",
     action: "pnpm lint",
@@ -34,7 +34,7 @@ export const practices = [
   },
   {
     name: "Consistent formatting",
-    guidePath: "docs/engineering.md#practices-and-tools",
+    guidePath: "docs/engineering.md#consistent-formatting",
     tool: "Prettier + EditorConfig",
     when: "Local + CI",
     action: "pnpm format:check",
@@ -45,7 +45,7 @@ export const practices = [
   },
   {
     name: "Unit and regression testing",
-    guidePath: "docs/testing.md#choose-checks-by-change",
+    guidePath: "docs/testing.md#reproduce-a-regression",
     tool: "Vitest",
     when: "Local + CI",
     action: 'pnpm test -t "adoption prompt"',
@@ -89,7 +89,7 @@ export const practices = [
   },
   {
     name: "Dependency maintenance",
-    guidePath: "docs/engineering.md#before-adding-a-dependency",
+    guidePath: "docs/engineering.md#dependency-maintenance",
     tool: "Dependabot",
     when: "Weekly",
     action: ".github/dependabot.yml",

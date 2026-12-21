@@ -161,6 +161,14 @@ function list(id: string, labels: string[]) {
   return [...el(id).querySelectorAll("input")];
 }
 let purpose: (typeof promptModes)[number] = "new";
+const sourceLabels = new Map<string, string>([
+  [repository, "Playbook README"],
+  [publishedGuide("practices/README.md"), "Practice library"],
+  [publishedGuide("docs/adoption.md"), "Project assessment"],
+  ...examples.map(
+    (item) => [publishedGuide(item.guidePath), item.linkLabel] as const,
+  ),
+]);
 const choices = list("choices", parts);
 const context = el("context") as HTMLInputElement;
 const scope = el("scope") as HTMLDetailsElement;
@@ -198,16 +206,9 @@ function update() {
       a.target = "_blank";
       a.rel = "noopener";
       a.textContent =
-        url === repository
-          ? "Playbook README"
-          : url.endsWith("practices/README.md")
-            ? "Practice library"
-            : url
-                .split("/")
-                .pop()!
-                .replace(".md#", " · ")
-                .replace(".md", "")
-                .replaceAll("-", " ");
+        focused && practice && url === publishedGuide(practice.guidePath)
+          ? practice.name
+          : (sourceLabels.get(url) ?? url);
       li.append(a);
       return li;
     }),

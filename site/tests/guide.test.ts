@@ -14,6 +14,7 @@ import {
   repository,
   publishedGuide,
   promptSources,
+  promptModes,
   stage,
 } from "../src/guide";
 
@@ -102,6 +103,7 @@ describe("adoption prompt", () => {
       );
       expect(prompt).toContain(publishedGuide(practice.guidePath));
       expect(prompt).toContain(practice.question);
+      expect(prompt).toContain("benefit, cost and when to skip it");
       expect(prompt).not.toContain(practice.tool);
       expect(prompt).not.toContain(practice.adopt);
     },
@@ -145,14 +147,54 @@ describe("adoption prompt", () => {
     for (const url of urls)
       expect(prompt.split("\n").filter((line) => line === url)).toHaveLength(1);
   });
-  it.each(practices)("links $name to a section in the playbook", (practice) => {
-    const [file, anchor] = practice.guidePath.split("#");
-    const headings = readFileSync(file, "utf8")
-      .split("\n")
-      .filter((line) => line.startsWith("## "))
-      .map((line) =>
-        line.slice(3).toLowerCase().replaceAll(".", "").replaceAll(" ", "-"),
-      );
+  it.each(promptModes)("requires explicit approval in %s mode", (mode) => {
+    const prompt = makePrompt(mode, parts);
+    expect(prompt).toContain("rules and permissions");
+    expect(prompt).toContain(
+      "Wait for approval before editing files, installing tools or dependencies, or changing settings",
+    );
+  });
+  it("keeps the written prompt's approval requirements explicit", () => {
+    const written = assessment.replace(/\n> /g, " ");
+    expect(written).toContain("local rules and permissions");
+    expect(written).toContain(
+      "Wait for approval before editing files, installing tools or dependencies, or changing settings",
+    );
+  });
+  it("points shared instructions at guidance on AGENTS.md", () => {
+    const url = publishedGuide(
+      "docs/documentation.md#shared-agent-instructions",
+    );
+    expect(promptSources("practice", ["Shared agent instructions"])).toEqual([
+      url,
+    ]);
+    expect(promptSources("new", [])).toContain(url);
+  });
+  const urls = new Set([
+    ...promptModes.flatMap((mode) => promptSources(mode, parts)),
+    ...practices.flatMap((practice) =>
+      promptSources("practice", [essentials], practice),
+    ),
+  ]);
+  it.each([...urls])("resolves the playbook source %s", (url) => {
+    const prefix = publishedGuide("");
+    if (url !== repository) expect(url.startsWith(prefix)).toBe(true);
+    const [file, anchor] =
+      url === repository ? ["README.md"] : url.slice(prefix.length).split("#");
+    const text = readFileSync(file, "utf8");
+    expect(text.trim()).not.toBe("");
+    if (!anchor) return;
+    const headings = [
+      ...text
+        .replace(/^```[^\n]*\n[\s\S]*?^```\s*$/gm, "")
+        .matchAll(/^#{1,6} +(.+)$/gm),
+    ].map(([, title]) =>
+      title
+        .trim()
+        .toLowerCase()
+        .replace(/[^\w -]/g, "")
+        .replaceAll(" ", "-"),
+    );
     expect(headings).toContain(anchor);
   });
   it("starts from the first task even without a selected practice", () => {

@@ -13,7 +13,7 @@ Use one short instruction when agents repeatedly guess how to run checks. Point 
 - **Skip** Agents already follow the documented commands. A second copy of the commands can drift.
 - **Check** Start a fresh session and ask which checks apply to a small fix. Compare the answer with the README.
 
-[Writing project commands](../docs/documentation.md#what-belongs-in-the-readme)
+[Shared agent instructions](../docs/documentation.md#shared-agent-instructions)
 
 ## A new session loses context
 
@@ -52,7 +52,7 @@ Use a focused regression test when the same behavior breaks twice. A short faili
 - **Skip** An existing test already catches the bug. Investigate why it was skipped or ignored before adding a duplicate.
 - **Check** Observe the failure on the broken revision and a pass with the fix. Confirm the runner executed the intended case.
 
-[Testing and evidence](../docs/testing.md)
+[Reproduce a regression](../docs/testing.md#reproduce-a-regression)
 
 ## Onboarding stalls
 
@@ -78,7 +78,7 @@ Smaller pieces help when reviewers cannot verify several independent behaviors i
 - **Skip** The work fits one review. Splitting it would add coordination without improving feedback.
 - **Check** Describe a working outcome for each piece and one scenario that exercises them together.
 
-[Planning example](../docs/planning.md)
+[Split a feature by outcome](../docs/planning.md#define-the-outcome-before-splitting-it)
 
 ## Approval is unclear
 
@@ -104,7 +104,7 @@ A short feedback loop helps people catch mistakes before waiting for the entire 
 - **Skip** Feedback already arrives while you work. Another check would repeat the same signal.
 - **Check** Confirm that the faster check catches the original mistake and required checks still run.
 
-[Engineering checks](../docs/engineering.md)
+[Compare checks and tools](../docs/engineering.md#practices-and-tools)
 
 ## CI fails after a local pass
 
@@ -143,7 +143,7 @@ A small diagram can clarify ownership when a task crosses several systems.
 - **Skip** A sentence already explains the flow. A drawing would introduce another artifact to maintain.
 - **Check** Trace one success and one failure against the actual behavior.
 
-[Diagram guidance](../docs/diagrams.md)
+[Plan a diagram](../docs/diagrams.md#plan-the-view)
 
 ## Recovery relies on one person
 

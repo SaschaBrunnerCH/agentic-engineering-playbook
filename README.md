@@ -65,7 +65,7 @@ The guide reads its examples from [the practice library](practices/README.md).
 The guide must build prompts in the browser without sending selections to a server.
 After [browser setup](docs/testing.md#headless-browser-checks), run
 `pnpm test:browser -g "prompt generation stays local"` to verify that changing
-practice selections, project context, examples and project type generates
+practice selections, project context, examples and prompt purpose generates
 a prompt without network requests.
 
 Edit `site/index.html` and `site/src/`. Regenerate ignored `site/dist/` with

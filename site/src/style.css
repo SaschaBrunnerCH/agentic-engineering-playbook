@@ -1358,14 +1358,12 @@ h2 {
   color: var(--accent);
   text-decoration: underline;
 }
-#first-run {
-  margin-top: 16px;
-}
 #target {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 #target button {
+  justify-content: center;
   padding: 9px 4px;
   line-height: 1.35;
 }

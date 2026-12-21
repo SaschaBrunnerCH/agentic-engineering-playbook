@@ -300,7 +300,9 @@ test("prompt generation stays local after the guide loads", async ({
   );
   await expect(page.locator("#practice-options")).toBeHidden();
   await page.getByRole("button", { name: "Existing project" }).click();
-  await expect(prompt).toHaveValue(/docs\/adoption.md/);
+  await expect(prompt).toHaveValue(
+    /Synthetic photo sorter.*docs\/adoption.md/s,
+  );
   await page.getByRole("button", { name: "Specific practices" }).click();
   await expect(prompt).toHaveValue(before);
   expect(requests).toEqual([]);
@@ -404,6 +406,9 @@ test("each problem leads to its own assessment question", async ({ page }) => {
     const source = await page.locator("#practice-guide").getAttribute("href");
     expect(prompt).toContain(source);
     await expect(page.locator("#sources a")).toHaveAttribute("href", source!);
+    await expect(page.locator("#sources a")).toHaveText(
+      await page.locator("#practice-guide").innerText(),
+    );
   }
 });
 

@@ -135,6 +135,7 @@ export function promptSources(
     return [
       repository,
       libraryUrl,
+      publishedGuide("docs/documentation.md#shared-agent-instructions"),
       publishedGuide("docs/autonomy.md#choose-per-task"),
     ];
   if (mode === "existing")
@@ -150,7 +151,7 @@ export function promptSources(
 }
 const boundaries = [
   "Use the playbook for ideas. Its tools and rules are examples. Preserve this project's rules and permissions. If you cannot read a source, say which one and ask for the relevant excerpt.",
-  "Wait for approval before making changes. Then apply only the agreed changes locally, verify them and show the diff. Do not copy the playbook repository or publish anything.",
+  "Wait for approval before editing files, installing tools or dependencies, or changing settings. Apply only agreed changes locally, verify them and show the diff. Do not copy playbook files or rules wholesale or publish anything.",
 ];
 
 export function makePrompt(
@@ -168,7 +169,7 @@ export function makePrompt(
       ...details,
       "First ask only what is missing. What should work first? Who will build and maintain it? What stack, lifespan, deployment risks and role for coding agents do I have in mind?",
       [
-        "Read the README, practice library and delivery modes below. Follow relevant links for details.",
+        "Read the README, practice library, shared instructions and delivery modes below. Follow relevant links for details.",
         ...sources,
       ].join("\n"),
       "Propose the smallest working example, its run command and the result I should see. Explain who writes, checks and approves changes. Keep authority with me unless I explicitly delegate it.",
@@ -216,7 +217,7 @@ export function makePrompt(
         ]
       : []),
     "Compare the guidance with our actual workflow. Cite the relevant section, show local evidence and explain what to keep or adapt. Ask if evidence is missing.",
-    "Recommend at most one change. Show its cost, the smallest proposed diff and a concrete check. Recommend no change if the problem is already solved.",
+    "Recommend at most one change. Explain its benefit, cost and when to skip it. If warranted, show the smallest proposed diff and a concrete check. Recommend no change if the problem is already solved.",
     ...boundaries,
   ].join("\n\n");
 }

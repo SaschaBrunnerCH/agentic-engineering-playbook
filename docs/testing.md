@@ -32,6 +32,15 @@ on demand with permission.
 | Dependency or build | Install from the lockfile and build | Test affected integrations |
 | Workflow or infrastructure | Validate configuration and permissions | Verify the changed path in an authorized test environment |
 
+## Reproduce a regression
+
+Describe the failing user action and expected outcome. Find the smallest
+test that exercises that behavior. For example, simulate a failed login
+with a fixture, retry without refreshing and check that the second attempt
+succeeds. If a test already catches the defect, investigate why it was
+skipped or missed before adding another one. Use the same case to compare
+the broken and fixed revisions and [record the result](#honest-evidence).
+
 ## Honest evidence
 
 For a bug, assert the intended behavior. Where feasible, show the same
