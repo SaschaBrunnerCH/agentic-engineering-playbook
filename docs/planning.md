@@ -76,7 +76,7 @@ The example assumes the parent is #80 and the first task is #81.
 ```bash
 # New task with its goal and acceptance criteria in a reviewed local draft
 gh issue create -R "$repo" --parent 80 --blocked-by 81 \
-  --title "Name multiple saved views" --body-file .local/map-views-task.md
+  --title "Name multiple saved views" --body-file .local/issues/00080-saved-views/map-views-task.md
 ```
 
 ```bash

@@ -22,7 +22,7 @@ issue #55 in `repo-xxxxx`, use these paths.
 ~/dev/
 ├── repo-xxxxx/                     primary checkout
 │   └── .local/
-│       └── gh-00055-issue-fix-login/
+│       └── issues/00055-fix-login/
 │           └── retry.png           local evidence
 └── repo-xxxxx.worktrees/
     └── 55-fix-login/               task checkout
@@ -66,7 +66,7 @@ check its status with the coordinator before proceeding.
    root=${first#worktree }
    task=55-fix-login
    work="$root.worktrees/$task"
-   scratch="$root/.local/gh-00055-issue-fix-login"
+   scratch="$root/.local/issues/00055-fix-login"
    test -n "$root" && cd "$root" &&
    git check-ignore -q .local/probe &&
    git fetch --prune origin &&
@@ -150,14 +150,19 @@ summary in the issue or PR when authorized.
 
 Keep drafts, notes, logs, screenshots and evidence in the **primary checkout's**
 ignored `.local/` so they survive worktree cleanup. Verify with
-`git check-ignore .local/probe`. Use lowercase hyphenated title slugs and
-at least five digits for GitHub numbers. Create or reuse a folder before
-writing files. Keep paths stable when titles change.
+`git check-ignore .local/probe`. Use short lowercase hyphenated slugs and
+at least five digits for GitHub numbers. Create folders as needed. Keep only the
+following categories and an optional `README.md` at the root.
 
-- `.local/gh-00055-issue-fix-login/` for task work
-- `.local/gh-00057-pr-fix-login/` for PR-specific review
-- `.local/20261018-1430_browser-check/` for one-offs, using UTC
+- `.local/issues/00055-fix-login/` for task work
+- `.local/prs/00057-fix-login/` for PR-specific review
+- `.local/dated/2026-10/20261018-1430_browser-check/` for one-offs, using UTC
 - `.local/topics/browser-testing/` for recurring work across issues
+- `.local/cache/browser/` for files you can regenerate safely
+
+Keep existing paths stable through title changes and closure, including
+folders created under older layouts. If you move a folder, update and verify
+links to and from it.
 
 Within a topic, group notes by subject or dated activity, for example
 `topics/browser-testing/webgpu/20261018-1430_baseline/`. Keep issue-specific
