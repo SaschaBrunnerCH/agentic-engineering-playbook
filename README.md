@@ -44,6 +44,9 @@ ideas as needed. The site, scripts, dependencies and GitHub workflows stay here.
 Use Node from `.node-version` and pnpm from `package.json`. Run
 `pnpm install --frozen-lockfile` and `pnpm dev`. Open the printed local URL,
 choose “Two changes collide” and build a prompt to assess worktrees.
+For a new project, open **Assessment → New project**. The prompt asks
+what should work first and how to recognize success. Switch back to
+**Existing project** to resume your practice selection.
 The guide reads its examples from [the practice library](practices/README.md).
 
 ## Project commands
@@ -51,7 +54,8 @@ The guide reads its examples from [the practice library](practices/README.md).
 The guide must build prompts in the browser without sending selections to a server.
 After [browser setup](docs/testing.md#headless-browser-checks), run
 `pnpm test:browser -g "prompt generation stays local"` to verify that changing
-selections generates a prompt without network requests.
+practice selections, project context, examples and project type generates
+a prompt without network requests.
 
 Edit `site/index.html` and `site/src/`. Regenerate ignored `site/dist/` with
 `pnpm build`. [Choose checks by change](docs/testing.md#choose-checks-by-change).

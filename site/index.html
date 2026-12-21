@@ -27,7 +27,7 @@
           />agentic<span> engineering</span></a
         >
         <nav aria-label="Sections">
-          <a href="#start">Start here</a><a href="#practices">Practices</a
+          <a href="#start">Practices</a><a href="#practices">Examples</a
           ><a href="#workflow">Workflow</a><a href="#tools">Essentials</a
           ><a href="#adopt">Assessment</a><a href="#guides">Guides</a>
         </nav>
@@ -84,6 +84,12 @@
                 <dt>Verify</dt>
                 <dd id="check"></dd>
               </dl>
+              <p class="practice-links">
+                <a id="practice-guide" target="_blank" rel="noopener"></a> ·
+                <a id="practice-library" target="_blank" rel="noopener"
+                  >All practices</a
+                >
+              </p>
             </div>
             <button class="button primary" id="assess">
               Assess this practice →
@@ -96,7 +102,7 @@
         <button
           class="figure"
           type="button"
-          aria-label="How it works"
+          aria-label="Example workflow"
           aria-describedby="environment"
         >
           <img
@@ -115,8 +121,8 @@
           </p>
           <p>
             <b>Session · Resume the work</b>Save the branch, changes and next
-            step in <code>.local/&lt;task&gt;/handoff.md</code> in the primary
-            checkout. Share a sanitized summary with teammates.
+            step in a short handoff note. Share a sanitized summary with
+            teammates.
           </p>
         </div>
       </section>
@@ -129,12 +135,12 @@
       </dialog>
       <div class="wrap dashboard">
         <section id="practices">
-          <h2><span>02</span>Workflow practices</h2>
+          <h2><span>02</span>Examples from this repository</h2>
           <div class="practices" id="principles"></div>
         </section>
         <section id="workflow">
           <h2>
-            <span>03</span>Delivery workflows
+            <span>03</span>Example delivery workflows
             <small>Issue #XX / Short title</small>
           </h2>
           <p class="mode-intro">
@@ -265,7 +271,7 @@
         </section>
       </div>
       <section class="wrap" id="tools">
-        <h2><span>04</span>Engineering essentials</h2>
+        <h2><span>04</span>Checks for this site</h2>
         <p class="intro">
           For this site, run <code>pnpm check</code> for types, lint, formatting
           and unit tests. Run <code>bash scripts/check-repo.sh</code> for Git
@@ -332,7 +338,7 @@
           <input
             id="context"
             type="text"
-            placeholder="Solo Python tool, no CI. Screenshots keep showing up in Git."
+            placeholder="A Python tool for sorting photos."
         /></label>
         <div class="adoption">
           <div>
@@ -345,7 +351,11 @@
               <button aria-pressed="true">Existing project</button
               ><button aria-pressed="false">New project</button>
             </div>
-            <fieldset>
+            <p hidden id="first-run">
+              Start with one working example. You can return to your practice
+              choices under Existing project.
+            </p>
+            <fieldset id="practice-options">
               <legend>Practices</legend>
               <details open id="scope">
                 <summary id="scope-title">Choose practices</summary>
@@ -398,7 +408,13 @@
         <article id="assessment-guide" tabindex="-1">
           <h3>Assess without an agent</h3>
           <ol id="assessment-steps"></ol>
-          <a id="written-guide">Read the full assessment guide (Markdown)</a>
+          <a id="full-guide" target="_blank" rel="noopener"
+            >Read the full guide on GitHub</a
+          >
+          ·
+          <a id="written-guide" target="_blank" rel="noopener"
+            >Open local Markdown</a
+          >
         </article>
       </section>
     </main>

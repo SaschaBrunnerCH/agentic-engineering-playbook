@@ -25,7 +25,8 @@ import {
 import {
   essentials,
   repository,
-  defaultBranch,
+  publishedGuide,
+  assessmentSteps,
   examples,
   practices,
   parts,
@@ -179,7 +180,9 @@ function update() {
   const hasExamples = selected.some(
     (part) => part !== essentials || !picker.value,
   );
-  el("example-option").hidden = !hasExamples;
+  el("practice-options").hidden = isNew;
+  el("first-run").hidden = !isNew;
+  el("example-option").hidden = isNew || !hasExamples;
   if (!hasExamples) includeExamples.checked = false;
   prompt.value = makePrompt(
     isNew,
@@ -189,7 +192,7 @@ function update() {
     includeExamples.checked,
   );
   prompt.placeholder = "Select at least one practice.";
-  copy.disabled = !selected.length;
+  copy.disabled = !prompt.value;
   el("feedback").textContent = "";
 }
 function toggleAll() {
@@ -201,6 +204,8 @@ toggleAll();
 all.onchange = toggleAll;
 picker.onchange = update;
 function focusPractice(part: string) {
+  isNew = false;
+  select("target", 0);
   picker.value = "";
   choices.forEach((choice, i) => (choice.checked = parts[i] === part));
   update();
@@ -221,6 +226,9 @@ function showExample(index: number) {
   el("try").textContent = example.attempt;
   el("skip").textContent = example.skip;
   el("check").textContent = example.check;
+  const link = el("practice-guide") as HTMLAnchorElement;
+  link.textContent = example.linkLabel;
+  link.href = publishedGuide(example.guidePath);
   el("assess").onclick = () => {
     focusPractice(example.part);
     copy.focus({ preventScroll: true });
@@ -320,10 +328,15 @@ el("restartPlan").onclick = () => {
 refreshPlan();
 (el("delivery-link") as HTMLAnchorElement).href = deliveryDiagram;
 (el("repo-link") as HTMLAnchorElement).href = repository;
+(el("practice-library") as HTMLAnchorElement).href = publishedGuide(
+  "practices/README.md",
+);
+(el("full-guide") as HTMLAnchorElement).href =
+  publishedGuide("docs/adoption.md");
 el("library").innerHTML = guides
   .map(
     ([file, name]) =>
-      `<a href="${file === "adoption" ? "#assessment-guide" : `${repository}/blob/${defaultBranch}/docs/${file}.md`}">${name}${icon("arrow-up-right")}</a>`,
+      `<a href="${file === "adoption" ? "#assessment-guide" : publishedGuide(`docs/${file}.md`)}">${name}${icon("arrow-up-right")}</a>`,
   )
   .join("");
 
@@ -331,12 +344,9 @@ const writtenGuide = el("written-guide") as HTMLAnchorElement;
 writtenGuide.href = URL.createObjectURL(
   new Blob([assessment], { type: "text/plain;charset=utf-8" }),
 );
-const stepsText = assessment
-  .split("## Assess without an agent")[1]
-  .split("## ")[0];
-for (const step of stepsText.trim().split(/\n(?=\d+\. )/)) {
+for (const step of assessmentSteps(assessment)) {
   const li = document.createElement("li");
-  li.textContent = step.replace(/^\d+\. /, "");
+  li.textContent = step;
   el("assessment-steps").append(li);
 }
 const viewer = el("viewer") as HTMLDialogElement;

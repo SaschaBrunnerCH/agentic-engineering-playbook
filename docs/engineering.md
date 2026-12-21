@@ -46,14 +46,12 @@ Run `pnpm check` for types, lint, formatting and unit tests. Run
 and documentation, adjusting the base branch as needed. For the first
 commit, omit the revision range. This check also works without Node. Record [test evidence](testing.md) and gaps.
 
-## Updating pnpm
+## Updating pnpm for this site
 
-Use the `packageManager` version in `package.json` as the reference. When you
-change it, refresh the lockfile and update the pnpm install steps in the
-workflows you keep. The site tests expect an explicit npm install of the
-matching pnpm version in each workflow that runs pnpm. If you use a
-different installer, adapt the pin check in `site/tests/guide.test.ts`
-to verify that installer’s version source.
+When maintaining the playbook, change `packageManager` in `package.json`,
+refresh the lockfile and update the install commands in the site's workflows.
+The pin check in `site/tests/guide.test.ts` verifies that each workflow running
+pnpm installs the matching version with npm.
 
 ## Optional checks
 

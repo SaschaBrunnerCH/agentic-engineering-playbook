@@ -4,6 +4,22 @@ import type { EngineeringPractice } from "./engineering";
 export const defaultBranch = "main";
 export const repository =
   "https://github.com/SaschaBrunnerCH/agentic-starter-ts";
+export function publishedGuide(path: string) {
+  return `${repository}/blob/${defaultBranch}/${path}`;
+}
+
+// The first numbered list is the self-assessment. Headings are editable copy.
+export function assessmentSteps(markdown: string) {
+  const list = markdown
+    .replaceAll("\r", "")
+    .split(/\n\s*\n/)
+    .find((block) => block.startsWith("1. "));
+  return (
+    list
+      ?.split(/\n(?=\d+\. )/)
+      .map((step) => step.replace(/^\d+\. /, "").replace(/\n\s*/g, " ")) ?? []
+  );
+}
 const handoffFields =
   "Record the branch, worktree, commit, edits, expected outcome, checks run, blockers and next step. Say who verified what and what remains unverified.";
 
@@ -48,7 +64,7 @@ export const practices = [
     "Hand off unfinished work",
     "Give the next session enough context to continue without the previous chat.",
     "Knowledge and session continuity",
-    `Save handoff.md in the task folder under the primary checkout’s .local/ directory. ${handoffFields} When resuming, compare the handoff with the current branch and files.`,
+    `Keep a short note where the next session can find it. ${handoffFields} When resuming, compare the handoff with the current branch and files.`,
   ],
   [
     "shield-check",
@@ -72,7 +88,12 @@ export function parsePractices(markdown: string) {
     .split("\n## ")
     .slice(1)
     .map((section) => {
-      const [problem, title, benefit, steps] = section.split(/\n[ \t]*\n/);
+      const [problem, title, benefit, steps, reference] =
+        section.split(/\n[ \t]*\n/);
+      const link = reference
+        ?.trim()
+        .match(/^\[([^\]]+)\]\(\.\.\/(docs\/[\w-]+\.md(?:#[\w-]+)?)\)$/);
+      if (!link) throw new Error(`Missing guide link for "${problem}"`);
       const bullets = steps
         ?.split(/\n(?=- \*\*)/)
         .map((bullet) => bullet.replace(/\n\s*/g, " "));
@@ -87,6 +108,8 @@ export function parsePractices(markdown: string) {
       };
       return {
         problem,
+        linkLabel: link[1],
+        guidePath: link[2],
         part: title.replaceAll("**", ""),
         benefit,
         question: field("Ask"),
@@ -106,6 +129,16 @@ export function makePrompt(
   context = "",
   includeExamples = false,
 ) {
+  const projectContext = context.trim()
+    ? [`Project context: ${context.trim()}`]
+    : [];
+  if (isNew)
+    return [
+      "Help me start a new project without making changes.",
+      ...projectContext,
+      "Ask what should work first and which tools I prefer. Suggest the smallest working example, the command to run it and the result I should see.",
+      "After I approve and try it, record the command that worked. Defer extra process until a recurring problem appears. Wait for approval before editing files, installing tools or changing settings.",
+    ].join("\n");
   if (!selected.length) return "";
   const scope = examples
     .filter((item) => selected.includes(item.part))
@@ -118,11 +151,9 @@ export function makePrompt(
         : question;
     });
   return [
-    `Assess ${isNew ? "a new project" : "this existing project"} without making changes. Use the project's own conventions and tools. Preserve all existing protections and permissions.`,
-    ...(context.trim() ? [`Project context: ${context.trim()}`] : []),
-    isNew
-      ? "Ask about the first task and the intended stack. Defer anything that can wait."
-      : "Inspect project rules and recent work for evidence. Ask if the evidence is unclear.",
+    "Assess this existing project without making changes. Use the project's own conventions and tools. Preserve all existing protections and permissions.",
+    ...projectContext,
+    "Inspect project rules and recent work for evidence. Ask if the evidence is unclear.",
     "Investigate only the following questions.",
     ...scope,
     ...(selected.includes("Testing and PR evidence")

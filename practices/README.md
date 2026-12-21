@@ -117,7 +117,7 @@ Comparing environments can reveal a missing check or a local dependency that nev
 - **Skip** The failure came from a temporary outage. Changing project settings would add maintenance without fixing it.
 - **Check** Reproduce the difference in a clean checkout and confirm the same command succeeds in both environments.
 
-[GitHub checks](../docs/github-setup.md)
+[Compare local and CI checks](../docs/adoption.md#choose-ci-checks-for-your-project)
 
 ## We revisit old decisions
 
