@@ -77,6 +77,7 @@ check its status with the coordinator before proceeding.
 
 3. Follow [project commands](../README.md#project-commands). Keep changes focused,
    use a separate build directory and free server port per worktree,
+   [clean up temporary processes](#temporary-processes),
    update affected docs and verify the issue criteria using the
    [testing guide](testing.md). Review staged changes
    with `git diff --cached` and `git diff --cached --check` before committing.
@@ -88,6 +89,25 @@ check its status with the coordinator before proceeding.
    For a sub-issue, reference the parent separately with `Part of #…`.
 5. Check the final diff, local evidence, CI and review feedback. Flag any
    automatic deployment. Follow the [active review policy](autonomy.md).
+
+## Temporary processes
+
+Keep track of the searches, servers, browsers and workers you start. Run
+them in the foreground when possible and keep a way to stop them. Set a
+deadline suited to the task. For example, allow two minutes for a search,
+five for a browser check or 30 for a temporary preview. Report a timeout
+as an incomplete check.
+
+On success, failure or interruption, shut down your processes normally.
+Before handoff, check that their workers exited and their ports are free.
+Keep a preview running only when someone requests it for review. Share
+the local URL and expiry with the reviewer. Record the owner, worktree,
+start time, process ID and stop procedure in the [private notes](#scratch-files).
+
+Before stopping a leftover, match its start time and workspace to the
+launch record. Process IDs can be reused. Never stop every process with
+the same name. Leave uncertain processes running and report them privately.
+Get explicit permission before stopping another session’s work.
 
 ## Merge the reviewed revision
 

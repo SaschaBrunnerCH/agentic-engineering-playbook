@@ -4,8 +4,8 @@ Start with the [project commands](../README.md#project-commands). Keep the
 fast test in CI reproducible locally.
 
 Check running processes and ports before starting a server. Use a free port
-and point tests at this worktree's server. Stop only your own processes when
-done. Stagger expensive local runs when other agents are using the machine.
+and point tests at this worktree's server. Follow the
+[cleanup steps](workflow.md#temporary-processes) even if a check fails.
 
 ## From implementation to verified delivery
 
@@ -31,6 +31,25 @@ on demand with permission.
 | UI | Test the interaction headlessly | Check layout and any required manual acceptance |
 | Dependency or build | Install from the lockfile and build | Test affected integrations |
 | Workflow or infrastructure | Validate configuration and permissions | Verify the changed path in an authorized test environment |
+
+## Testing on a shared machine
+
+Stagger expensive runs across worktrees. Use the project’s shared lock
+when tests need exclusive access to a GPU or device. Release it even if
+the test fails or is cancelled. Other applications can still use the
+hardware while you hold the lock.
+
+Before measuring performance, sample CPU use, available memory and GPU
+activity for several seconds on the host running the test. Record guest
+readings separately. For example, low CPU use inside WSL can hide a busy
+Windows browser. Trace browser workers to their parent before assuming
+several tests are running. Record interference and repeat affected
+measurements once the competing work finishes.
+
+To test preview cleanup, start a preview on a free port. Try a second
+preview on that same fixed port. It should fail while the first still
+responds. Interrupt the first and verify a new preview can bind to the
+port. Let that preview expire and check the port is free again.
 
 ## Reproduce a regression
 
